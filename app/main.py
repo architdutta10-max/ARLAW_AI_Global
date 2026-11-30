@@ -462,6 +462,20 @@ class ChatRequest(BaseModel):
         return normalized
 
 
+
+
+def _is_explicit_indian_article_370_question(question: str) -> bool:
+    """Resolve explicitly Indian Article 370 questions to the Indian Constitution."""
+    text = str(question or "")
+    has_article = re.search(r"\b(?:article|art\.?)\s*370\b", text, re.I)
+    has_india = re.search(
+        r"\b(?:india|indian|jammu\s+and\s+kashmir|j\s*&\s*k)\b",
+        text,
+        re.I,
+    )
+    return bool(has_article and has_india)
+
+
 @app.post("/api/chat")
 def chat(req: ChatRequest, request: Request):
     _rate_limit(request, "chat", CHAT_RATE_LIMIT)
@@ -471,6 +485,9 @@ def chat(req: ChatRequest, request: Request):
         raise HTTPException(400, "A user message is required.")
     question = last["content"]
     clarification = clarification_for(question, req.jurisdiction)
+    if _is_explicit_indian_article_370_question(question):
+        clarification = None
+
     if clarification:
         return {
             "answer": (

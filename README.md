@@ -269,3 +269,36 @@ Automated tests do not constitute a production security audit. Independent secur
 ## Deployment runtime
 
 The production deployment targets Python 3.11.9. Changes must pass Python 3.11 compilation and the automated test suite before release.
+
+## Legal-reference clarification and regression coverage
+
+The legal-reference clarification layer is designed to avoid unnecessary
+follow-up questions while retaining safeguards against ambiguous provisions.
+
+- Recognises high-confidence Indian constitutional article references when
+  India is explicitly identified or the request uses Indian jurisdiction.
+- Recognises explicitly named legal instruments without asking the user to
+  repeat the instrument name.
+- Does not automatically interpret generic section numbers as constitutional
+  articles.
+- Retains clarification safeguards for ambiguous agenda and resolution
+  references.
+- Avoids automatic constitutional mapping when the question contains
+  non-constitutional context such as limitation periods or filing deadlines.
+
+### Regression tests
+
+The clarification changes are covered by:
+
+- `tests/test_ambiguity.py`
+- `tests/test_ambiguity_general.py`
+- `tests/test_article_370_clarification.py`
+
+Run the complete test suite using:
+
+```powershell
+python -m pytest -q
+python -m compileall -q app tests
+```
+
+The test client dependency `httpx2` must be installed in the test environment.

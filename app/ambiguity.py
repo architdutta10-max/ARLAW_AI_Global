@@ -1,11 +1,88 @@
 """Conservative clarification checks for underspecified legal references.
 
-These checks do not decide what a phrase means. They prevent the model from
-silently guessing an issuing body, instrument, session, or jurisdiction.
+The resolver recognises high-confidence jurisdiction-specific legal references
+without silently guessing where multiple instruments remain plausible.
 """
 from __future__ import annotations
 
 import re
+
+
+# Common, high-confidence provisions of the Constitution of India.
+# This is deliberately not a complete list of every constitutional article.
+_INDIAN_CONSTITUTION_ARTICLES = {
+    "14", "15", "16", "17", "19", "20", "21", "22", "23", "24",
+    "25", "26", "27", "28", "29", "30", "32", "39A", "40", "44",
+    "45", "48A", "51A", "72", "74", "76", "110", "123", "124",
+    "136", "141", "142", "143", "148", "161", "163", "165",
+    "200", "213", "214", "226", "227", "246", "249", "280",
+    "300A", "311", "312", "315", "320", "323A", "324", "326",
+    "352", "356", "358", "359", "360", "368", "370",
+}
+
+
+_INDIA_RE = re.compile(
+    r"\b(?:india|indian|jammu\s+and\s+kashmir|j\s*&\s*k)\b",
+    re.I,
+)
+
+_INSTRUMENT_RE = re.compile(
+    r"\b(constitution|act|acts|code|statute|regulation|regulations|directive|"
+    r"treaty|convention|charter|protocol|ordinance|rules|bylaws?|criminal "
+    r"procedure|penal code|civil procedure|bharatiya\s+nyaya\s+sanhita|"
+    r"bharatiya\s+nagarik\s+suraksha\s+sanhita|bharatiya\s+sakshya\s+adhiniyam|"
+    r"indian\s+penal\s+code|code\s+of\s+criminal\s+procedure|"
+    r"indian\s+evidence\s+act|ipc|crpc|cpc|bns|bnss|bsa|gdpr|echr|iccpr|"
+    r"icescr|ucc|u\.?s\.?c|c\.?f\.?r|agreement|contract|lease|deed|"
+    r"association|memorandum)\b",
+    re.I,
+)
+
+_NON_CONSTITUTIONAL_CUE_RE = re.compile(
+    r"\b(limitation|schedule|prescribed period|limitation period|"
+    r"filing deadline|time limit for filing)\b",
+    re.I,
+)
+
+_CONSTITUTIONAL_CUE_RE = re.compile(
+    r"\b(constitution|fundamental rights?|directive principles?|"
+    r"constitutional amendment|constitutional validity|"
+    r"right to life|equality before law|writ jurisdiction)\b",
+    re.I,
+)
+
+
+def _is_indian_jurisdiction(jurisdiction: str) -> bool:
+    value = str(jurisdiction or "").strip().upper()
+    return value in {"IN", "IND", "INDIA"} or bool(_INDIA_RE.search(value))
+
+
+def _is_indian_constitution_reference(
+    question: str,
+    jurisdiction: str = "GLOBAL",
+    provision: re.Match | None = None,
+) -> bool:
+    """Recognise a high-confidence Indian constitutional article reference."""
+    q = " ".join((question or "").split())
+    if not provision or provision.group(1).lower().startswith("sec"):
+        return False
+
+    article_number = provision.group(2).upper()
+    india_context = _is_indian_jurisdiction(jurisdiction) or bool(_INDIA_RE.search(q))
+
+    if not india_context:
+        return False
+
+    if re.search(r"\bconstitution\s+of\s+india\b", q, re.I):
+        return True
+
+    if _CONSTITUTIONAL_CUE_RE.search(q):
+        return True
+
+    if _NON_CONSTITUTIONAL_CUE_RE.search(q):
+        return False
+
+    return article_number in _INDIAN_CONSTITUTION_ARTICLES
 
 
 def clarification_for(question: str, jurisdiction: str = "GLOBAL") -> dict | None:
@@ -52,17 +129,17 @@ def clarification_for(question: str, jurisdiction: str = "GLOBAL") -> dict | Non
                 "reason": "Resolution numbers are not unique across institutions or years.",
             }
 
-    # Article/section numbers without an instrument are unsafe to interpret as law.
+    # Article/section numbers without an instrument need clarification unless
+    # a high-confidence jurisdiction-specific provision can be identified.
     provision = re.search(r"\b(art(?:icle)?|sec(?:tion)?)\s*\.?\s*(\d+[A-Za-z]?)\b", q, re.I)
     if provision:
-        has_instrument = bool(re.search(
-            r"\b(constitution|act|acts|code|statute|regulation|regulations|directive|treaty|convention|"
-            r"charter|protocol|ordinance|rules|bylaws?|criminal procedure|penal code|civil procedure|"
-            r"bharatiya\s+nyaya\s+sanhita|bharatiya\s+nagarik\s+suraksha\s+sanhita|"
-            r"bharatiya\s+sakshya\s+adhiniyam|indian\s+penal\s+code|code\s+of\s+criminal\s+procedure|"
-            r"indian\s+evidence\s+act|ipc|crpc|cpc|bns|bnss|bsa|gdpr|echr|iccpr|icescr|ucc|u\.?s\.?c|c\.?f\.?r|"
-            r"agreement|contract|lease|deed|association|memorandum)\b", q, re.I
-        ))
+        has_instrument = bool(_INSTRUMENT_RE.search(q))
+
+        if not has_instrument and _is_indian_constitution_reference(
+            q, jurisdiction, provision
+        ):
+            return None
+
         if not has_instrument:
             return {
                 "code": "ambiguous_legal_provision",
@@ -84,7 +161,6 @@ _SPECIFIC_AUTHORITY_RE = re.compile(
     re.I,
 )
 
-
 _CASE_NAME_RE = re.compile(r"\b[A-Z][\w.&'-]*\s+(?:v\.?|vs\.?)\s+[A-Z]")
 
 
@@ -96,5 +172,4 @@ def names_specific_authority(question: str) -> bool:
     as clearly labelled general information instead.
     """
     text = question or ""
-    # Case names need capitalised parties ("Roe v. Wade"), so "precedent vs persuasive" is not one.
     return bool(_SPECIFIC_AUTHORITY_RE.search(text) or _CASE_NAME_RE.search(text))
