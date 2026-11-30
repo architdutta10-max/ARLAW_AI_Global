@@ -110,7 +110,22 @@ def classify_task(text: str) -> str:
     # Broad finance words are a fallback, after explicit legal intent has been
     # considered. This prevents e.g. a competition-law/tax question from being
     # routed away from the legal retrieval and evidence safeguards.
-    if re.search(r"(?<![a-z])tax(?!i)", q) or any(x in q for x in ("gst", "accounting", "financial", "economy", "economic", "investment", "budget")):
+    if re.search(r"(?<![a-z])tax(?!i)", q) or any(x in q for x in (
+        "gst", "accounting", "financial", "finance", "economy", "economic",
+        "investment", "investor", "portfolio", "banking", "bank account",
+        "stock market", "share market", "capital market", "money market",
+        "securities", "mutual fund", "equity", "bonds", "debenture",
+        "dividend", "derivative", "commodity", "insurance", "pension",
+        "credit", "loan", "lending", "borrowing", "interest rate",
+        "exchange rate", "foreign exchange", "forex", "trade union",
+        "union trade", "international trade", "domestic trade",
+        "foreign trade", "balance of trade", "balance of payments",
+        "import", "export", "tariff", "commerce", "commercial",
+        "fiscal policy", "monetary policy", "inflation", "gdp",
+        "national income", "cash flow", "balance sheet",
+        "financial statement", "corporate finance", "personal finance",
+        "working capital", "capital budgeting", "auditing", "taxation"
+    )):
         return "finance_tax"
     return "general"
 

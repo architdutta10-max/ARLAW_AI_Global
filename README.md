@@ -302,3 +302,33 @@ python -m compileall -q app tests
 ```
 
 The test client dependency `httpx2` must be installed in the test environment.
+
+## Expanded Finance, Economics and Trade Coverage
+
+ARLAW AI Global supports professional research and educational explanations
+across legal, economic, financial, judicial, governance and public-policy
+domains.
+
+The financial and economic scope includes:
+
+- Personal finance, corporate finance and financial management.
+- Banking, credit, lending, borrowing and monetary institutions.
+- Investment, portfolio management, securities and capital markets.
+- Stocks, shares, bonds, mutual funds and financial instruments.
+- Accounting, bookkeeping, financial statements and auditing support.
+- Taxation, income tax, GST and tax-policy research.
+- Insurance, pensions, financial risk and risk management.
+- Microeconomics, macroeconomics, GDP, inflation and economic growth.
+- Fiscal policy, monetary policy, public finance and national income.
+- Domestic and international trade, imports, exports and tariffs.
+- Trade unions, labour economics, wages and industrial relations.
+- Commerce, supply chains and economic development.
+
+Financial questions are classified for the finance specialist workflow.
+Legal questions retain legal research and jurisdiction-aware handling.
+Questions outside the designated professional scope remain subject to
+the existing scope restrictions.
+
+ARLAW provides research and informational assistance. It does not certify
+accounts, conduct statutory audits, guarantee investment returns or replace
+appropriately qualified professional advice.
