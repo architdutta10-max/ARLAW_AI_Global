@@ -423,3 +423,57 @@ certify legal accuracy, production security, or successful deployment.
 **Version clarification:** This is a reliability update to the existing
 ARLAW 4.0.0 backend/API and ARLAW 5.0 user-interface release. It does not
 change the backend/API version number.
+
+## Economics knowledge expansion and retrieval reliability — 10 December 2026
+
+This update expands the bundled research knowledge available to ARLAW AI Global
+and improves retrieval of economics topics. It is an incremental update to the
+existing ARLAW 4.0.0 backend/API and ARLAW 5.0 user-interface refresh.
+
+### Knowledge coverage added or expanded
+
+- Demand, supply, market equilibrium and price elasticity.
+- Market structures, including perfect competition, monopoly,
+  monopolistic competition and oligopoly.
+- Scarcity, opportunity cost, utility and factors of production.
+- Microeconomics and macroeconomics.
+- GDP, inflation, deflation, disinflation and stagflation.
+- RBI repo-rate transmission and its effects on borrowing, investment
+  and aggregate demand.
+- Competition Act research, including section 4 and abuse of dominance.
+- Constitution Article 370 and the Supreme Court's 2023 judgment.
+- Jammu and Kashmir Reorganisation Act, 2019.
+
+### Retrieval reliability
+
+- Treats the instruction word "differentiate" as a retrieval stop word,
+  so it does not become an unnecessary mandatory full-text search term.
+- Adds regression coverage for economics knowledge retrieval.
+- Preserves jurisdiction-aware retrieval and the existing legal
+  fail-closed safeguards.
+- Does not treat a global economics source as an India-specific legal source.
+
+### Local verification — 10 December 2026
+
+- Targeted retrieval and routing tests: **71 passed**.
+- Complete automated test suite: **315 passed**.
+- Python compilation: passed.
+- Knowledge JSON parsing: passed.
+- Git whitespace validation: passed.
+- Direct microeconomics/macroeconomics retrieval check: passed.
+
+These are local automated checks. They do not certify legal accuracy,
+source completeness, semantic citation support, production security,
+or successful deployment.
+
+### Version clarification
+
+This is a knowledge and retrieval reliability update. The backend/API
+version remains **4.0.0**. ARLAW 5.0 continues to identify the user-interface
+refresh; this update does not declare a backend/API 5.0 release.
+
+The live application is:
+https://arlaw-ai-global.onrender.com
+
+The GitHub repository is:
+https://github.com/architdutta10-max/ARLAW_AI_Global
