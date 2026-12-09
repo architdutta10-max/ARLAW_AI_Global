@@ -377,3 +377,50 @@ This UI update does not represent a backend version 5.0 release.
 
 ARLAW AI Global remains a research and workflow assistance platform.
 Its outputs require independent verification against authoritative sources.
+
+---
+
+## Economics routing reliability update — 10 December 2026
+
+This update improves recognition and routing of core economics questions
+without weakening ARLAW's legal-intent classification or legal-source safeguards.
+
+### Economics classification improvements
+
+- Recognises the law of demand and the law of supply as economics topics.
+- Improves routing for microeconomics, demand and supply, duopoly, monopoly,
+  oligopoly and market structures.
+- Recognises market equilibrium, price elasticity, opportunity cost,
+  scarcity and factors of production.
+- Expands economics and finance topic recognition in the scope and
+  specialist-routing logic.
+
+### Legal-routing safeguards
+
+- Questions that independently refer to legislation, statutes, sections,
+  courts, judgments or competition law remain routed to legal research.
+- References to the Competition Act and Sale of Goods Act are covered by
+  regression tests.
+- The existing jurisdiction-aware legal retrieval and evidence safeguards
+  remain unchanged.
+
+### Verification
+
+- Economics and legal-routing regression checks: 19 passed.
+- Targeted test suite: 91 passed.
+- Full automated test suite: 294 passed.
+- Git whitespace validation: passed.
+
+Run the complete test suite with:
+
+```powershell
+python -m pytest -q
+```
+
+These results describe the local test environment. They do not independently
+certify legal accuracy, production security, or successful deployment.
+
+**Version clarification:** This is a reliability update to the existing
+ARLAW 4.0.0 backend/API and ARLAW 5.0 user-interface release. It does not
+change the backend/API version number.
+
