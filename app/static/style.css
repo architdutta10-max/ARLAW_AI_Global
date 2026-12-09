@@ -147,3 +147,324 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .history-tools button:disabled{opacity:.4;cursor:not-allowed}
 .history-row .history-select{flex:0 0 auto;accent-color:#a9e8dc}
 @media(max-width:560px){.sidebar .history-tools{display:flex;grid-column:1/-1}.sidebar .history-list{display:grid;grid-column:1/-1;max-height:24vh}.history-tools button{font-size:10px}}
+
+/* =====================================================
+   ARLAW AI GLOBAL 5.0 — PREMIUM NAVY & GOLD UI
+   Visual-only redesign. Existing functionality preserved.
+   ===================================================== */
+
+:root {
+  --arlaw-navy: #0b1425;
+  --arlaw-panel: #111f35;
+  --arlaw-panel-light: #172943;
+  --arlaw-gold: #d6b36a;
+  --arlaw-gold-light: #f0d89b;
+  --arlaw-text: #edf1f7;
+  --arlaw-muted: #a7b3c5;
+  --arlaw-border: rgba(214,179,106,.22);
+  --arlaw-shadow: 0 16px 45px rgba(0,0,0,.22);
+}
+
+body {
+  background: var(--arlaw-navy) !important;
+  color: var(--arlaw-text);
+}
+
+.app {
+  background: var(--arlaw-navy) !important;
+}
+
+.sidebar {
+  background: linear-gradient(180deg,#101d32 0%,#0b1425 100%) !important;
+  border-right: 1px solid var(--arlaw-border) !important;
+  color: var(--arlaw-text);
+}
+
+.brand {
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--arlaw-border);
+}
+
+.logo,.welcome-mark,.support-mark {
+  background: linear-gradient(145deg,#f0d89b,#b58b42) !important;
+  color: #101a2c !important;
+  border: 1px solid #f2dca8 !important;
+  box-shadow: 0 5px 22px rgba(214,179,106,.2);
+}
+
+.brand b,.mobile-brand {
+  color: var(--arlaw-gold-light) !important;
+  letter-spacing: 1px;
+}
+
+.brand small,.label,.foot,.sidebar-note {
+  color: var(--arlaw-muted) !important;
+}
+
+button {
+  transition: background .2s ease,border-color .2s ease,transform .2s ease;
+}
+
+.sidebar button {
+  border-radius: 10px;
+}
+
+.sidebar button:hover,
+.nav.active {
+  background: rgba(214,179,106,.13) !important;
+  border-color: var(--arlaw-border) !important;
+  color: var(--arlaw-gold-light) !important;
+}
+
+.new,.primary {
+  background: linear-gradient(135deg,#e2c27d,#b88d45) !important;
+  color: #111a2b !important;
+  border: 1px solid #f0d89b !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 5px 18px rgba(214,179,106,.15);
+}
+
+.new:hover,.primary:hover {
+  background: linear-gradient(135deg,#f0d89b,#d6b36a) !important;
+  transform: translateY(-1px);
+}
+
+header {
+  background: rgba(11,20,37,.94) !important;
+  border-bottom: 1px solid var(--arlaw-border) !important;
+  backdrop-filter: blur(14px);
+}
+
+.top-title {
+  color: var(--arlaw-gold-light) !important;
+  font-weight: 650;
+}
+
+.status {
+  color: var(--arlaw-muted) !important;
+}
+
+.theme-toggle,.settings-open {
+  background: var(--arlaw-panel) !important;
+  color: var(--arlaw-gold-light) !important;
+  border: 1px solid var(--arlaw-border) !important;
+  border-radius: 9px !important;
+}
+
+header select,.setting-row select,
+.sources input,.sources select,.sources textarea {
+  background: #101e33 !important;
+  color: var(--arlaw-text) !important;
+  border: 1px solid var(--arlaw-border) !important;
+  border-radius: 9px !important;
+}
+
+.chat,.sources {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(214,179,106,.07),transparent 48%),
+    var(--arlaw-navy) !important;
+  color: var(--arlaw-text);
+}
+
+.welcome {
+  max-width: 920px;
+}
+
+.eyebrow,.section-kicker {
+  color: var(--arlaw-gold) !important;
+  letter-spacing: 2px !important;
+  font-weight: 750;
+}
+
+.welcome h1,.sources h1 {
+  color: #f5f0e5 !important;
+  letter-spacing: -.7px;
+  font-weight: 750;
+}
+
+.welcome p,.sources p {
+  color: var(--arlaw-muted) !important;
+  line-height: 1.75;
+}
+
+.suggest button {
+  background: linear-gradient(145deg,#14243b,#101c30) !important;
+  border: 1px solid var(--arlaw-border) !important;
+  border-radius: 14px !important;
+  color: var(--arlaw-text) !important;
+  text-align: left;
+  box-shadow: 0 8px 25px rgba(0,0,0,.12);
+  padding: 17px !important;
+}
+
+.suggest button:hover {
+  border-color: var(--arlaw-gold) !important;
+  background: #1b2d47 !important;
+  transform: translateY(-3px);
+}
+
+.suggest button b {
+  color: var(--arlaw-gold-light) !important;
+}
+
+.suggest button small {
+  color: var(--arlaw-muted) !important;
+}
+
+.composer-wrap {
+  background: #111f35 !important;
+  border: 1px solid var(--arlaw-border) !important;
+  border-radius: 17px !important;
+  box-shadow: var(--arlaw-shadow);
+  padding: 12px !important;
+}
+
+#chatForm textarea {
+  color: #f5f0e5 !important;
+  background: transparent !important;
+}
+
+#chatForm textarea::placeholder {
+  color: #8493a9 !important;
+}
+
+#chatForm button {
+  background: linear-gradient(145deg,#e8cb88,#bd944e) !important;
+  color: #111a2b !important;
+  border-radius: 11px !important;
+  font-weight: 800;
+}
+
+.messages {
+  color: var(--arlaw-text);
+}
+
+.sources form,.support-card,.source-list > *,
+.settings-panel {
+  background: var(--arlaw-panel) !important;
+  border: 1px solid var(--arlaw-border) !important;
+  border-radius: 15px !important;
+  color: var(--arlaw-text);
+}
+
+.sources h2,.settings-panel h2 {
+  color: var(--arlaw-gold-light) !important;
+}
+
+.settings-backdrop {
+  background: rgba(0,0,0,.76) !important;
+  backdrop-filter: blur(8px);
+}
+
+.settings-panel {
+  background: #111f35 !important;
+  box-shadow: var(--arlaw-shadow);
+}
+
+.settings-heading,.setting-row {
+  border-color: var(--arlaw-border) !important;
+}
+
+.settings-panel p,.setting-row small {
+  color: var(--arlaw-muted) !important;
+}
+
+.settings-panel b {
+  color: var(--arlaw-gold-light);
+}
+
+.settings-close,.settings-reset {
+  color: var(--arlaw-gold-light) !important;
+}
+
+.history-list {
+  color: var(--arlaw-text);
+}
+
+.history-tools button {
+  color: var(--arlaw-gold-light) !important;
+}
+
+.sidebar-note .online-dot {
+  background: #54c58a !important;
+  box-shadow: 0 0 10px rgba(84,197,138,.5);
+}
+
+.support-link {
+  color: var(--arlaw-gold-light) !important;
+}
+
+.support-handle,.support-credit {
+  color: var(--arlaw-muted) !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--arlaw-gold) !important;
+  outline-offset: 3px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media(max-width:760px) {
+  .sidebar {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--arlaw-border) !important;
+  }
+
+  header {
+    gap: 8px;
+  }
+
+  .top-title {
+    font-size: 14px;
+  }
+
+  .welcome h1 {
+    font-size: clamp(26px,7vw,38px);
+  }
+
+  .suggest button {
+    padding: 14px !important;
+  }
+
+  .composer-wrap {
+    border-radius: 13px !important;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* END ARLAW AI GLOBAL 5.0 THEME */
+
+/* ARLAW 5.0 LOGO UPDATE */
+.brand .logo {
+  background: #0b1425 url("/static/arlaw-logo.svg") center / contain no-repeat !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  border: 1px solid rgba(214,179,106,.55) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 20px rgba(214,179,106,.22) !important;
+}
+
+.welcome-mark {
+  background: #0b1425 url("/static/arlaw-logo.svg") center / contain no-repeat !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  border: 1px solid rgba(214,179,106,.55) !important;
+  border-radius: 50% !important;
+}
+
+.brand .logo img,
+.welcome-mark img {
+  display: none !important;
+}
+/* END ARLAW 5.0 LOGO UPDATE */
