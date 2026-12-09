@@ -332,3 +332,48 @@ the existing scope restrictions.
 ARLAW provides research and informational assistance. It does not certify
 accounts, conduct statutory audits, guarantee investment returns or replace
 appropriately qualified professional advice.
+
+
+---
+
+## ARLAW 5.0 — Premium UI Refresh
+
+ARLAW AI Global introduces a redesigned user interface with a professional
+navy-and-gold visual identity.
+
+### Design updates
+
+- Introduced a premium navy-and-gold visual theme.
+- Added a custom SVG justice emblem.
+- Updated the branding elements across the interface.
+- Retained the existing application functionality and workflows.
+- Kept the redesign focused on frontend presentation without changing
+  backend research or AI-provider logic.
+
+### Technology and architecture
+
+- Frontend: HTML, CSS and JavaScript.
+- Backend: Python and FastAPI.
+- Production runtime: Python 3.11.9.
+- Existing legal, economic, judicial and governance research workflows
+  remain part of the application.
+
+### Release validation
+
+The ARLAW 5.0 UI changes were merged into the main GitHub branch through
+pull request #12.
+
+Validation results:
+
+- Python compilation: successful.
+- Automated tests: 255 passed.
+- GitHub Actions: 2/2 checks successful.
+- Production logo asset: HTTP 200.
+- Production stylesheet: HTTP 200.
+
+**Version clarification:** ARLAW 5.0 identifies the UI redesign.
+The backend/API health endpoint continues to report version 4.0.0.
+This UI update does not represent a backend version 5.0 release.
+
+ARLAW AI Global remains a research and workflow assistance platform.
+Its outputs require independent verification against authoritative sources.
