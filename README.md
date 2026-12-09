@@ -423,4 +423,3 @@ certify legal accuracy, production security, or successful deployment.
 **Version clarification:** This is a reliability update to the existing
 ARLAW 4.0.0 backend/API and ARLAW 5.0 user-interface release. It does not
 change the backend/API version number.
-
