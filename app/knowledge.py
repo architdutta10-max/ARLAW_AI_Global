@@ -172,7 +172,8 @@ def search(query, top_k=6, jurisdiction="GLOBAL", task=None):
         "your", "you", "how", "why", "which", "article", "section", "act",
         "case", "law", "of", "cite", "cited", "citation", "citations",
         "authoritative", "legal", "sources", "source", "united", "states",
-        "india", "constitution"
+        "india", "constitution",
+        "differentiate",
     }
     terms = []
     for token in re.findall(r"[\w]+", (query or "").lower(), flags=re.UNICODE):
