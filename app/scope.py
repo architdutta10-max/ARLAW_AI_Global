@@ -43,7 +43,7 @@ _PATTERNS = {
                  r"foreign exchange|forex|currency exchange|exchange rate|"
                  r"labour economics|labor economics|industrial relations|"
                  r"collective bargaining|wages?|minimum wage|trade barriers|"
-                 r"free trade|protectionism|globalisation|globalization)\b",
+                 r"free trade|protectionism|globalisation|globalization|law of demand|law of supply|demand|supply|duopoly|monopoly|oligopoly|monopolistic competition|perfect competition|imperfect competition|market equilibrium|market failure|market power|price elasticity|income elasticity|cross elasticity|elasticity|scarcity|opportunity cost|production possibility frontier|production possibility curve|factors of production|consumer behaviour|consumer behavior|producer behaviour|producer behavior|marginal utility|marginal cost|marginal revenue|average cost|fixed cost|variable cost|total cost|total revenue|economies of scale|diseconomies of scale|cost of production|means of production|economic rent|externality|externalities)\b",
     "governance": r"\b(governance|public policy|public administration|government|"
                   r"regulator|regulatory|institution|transparency|accountability|"
                   r"public procurement|welfare policy|administrative reform)\b",

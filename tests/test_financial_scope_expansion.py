@@ -40,3 +40,24 @@ def test_financial_and_economic_questions_are_in_scope(question):
 def test_unrelated_questions_remain_out_of_scope(question):
     result = assess_scope(question)
     assert result["in_scope"] is False, question
+
+
+@pytest.mark.parametrize("question", [
+    "What is the law of demand?",
+    "Explain the law of supply.",
+    "What is a duopoly market?",
+    "What is monopoly?",
+    "Explain oligopoly market structure.",
+    "What is perfect competition?",
+    "Explain market equilibrium.",
+    "What is price elasticity of demand?",
+    "Explain scarcity and opportunity cost.",
+    "What are the factors of production?",
+    "Explain marginal utility.",
+    "What are economies of scale?",
+    "Explain production possibility curve.",
+])
+def test_core_economics_questions_are_in_scope(question):
+    result = assess_scope(question)
+    assert result["in_scope"] is True, question
+    assert "economics" in result["categories"], question

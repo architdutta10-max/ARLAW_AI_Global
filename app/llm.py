@@ -92,6 +92,30 @@ def classify_task(text: str) -> str:
         return "legal_research"
     if re.search(r"(?<![a-z])suits?(?![a-z])|lawsuit", q) or any(x in q for x in ("civil procedure", "plaint", "limitation period", "period of limitation", "statute of limitations", "court filing", "appeal", "injunction", "দেওয়ানি", "दीवानी")):
         return "civil_procedure"
+    # "Law of demand" and "law of supply" are standard economics terms.
+    # Route them to economics unless the question also contains a separate
+    # legal reference (for example, an Act, statute, section, court or judgment).
+    economics_law_phrase = re.search(
+        r"\b(?:law of demand|law of supply)\b", q
+    )
+    if economics_law_phrase:
+        remaining_text = re.sub(
+            r"\b(?:law of demand|law of supply)\b", " ", q
+        )
+        separate_legal_reference = (
+            _LEGAL_WORD_RE.search(remaining_text)
+            or _mentions_act(remaining_text)
+            or re.search(
+                r"\b(?:legal|legislation|statute|statutory|act|acts|"
+                r"section|sections|article|articles|court|judgment|"
+                r"precedent|litigation|regulation|regulatory|"
+                r"competition law)\b",
+                remaining_text,
+            )
+        )
+        if not separate_legal_reference:
+            return "finance_tax"
+
     # Remove explicitly negated legal-topic instructions before checking
     # legal intent. Preserve positive legal references elsewhere in the prompt.
     legal_intent_text = re.sub(
@@ -129,7 +153,49 @@ def classify_task(text: str) -> str:
         "fiscal policy", "monetary policy", "inflation", "gdp",
         "national income", "cash flow", "balance sheet",
         "financial statement", "corporate finance", "personal finance",
-        "working capital", "capital budgeting", "auditing", "taxation"
+        "working capital", "capital budgeting", "auditing",
+        "law of demand",
+        "law of supply",
+        "demand",
+        "supply",
+        "duopoly",
+        "monopoly",
+        "oligopoly",
+        "monopolistic competition",
+        "perfect competition",
+        "imperfect competition",
+        "market equilibrium",
+        "market failure",
+        "market power",
+        "price elasticity",
+        "income elasticity",
+        "cross elasticity",
+        "elasticity",
+        "scarcity",
+        "opportunity cost",
+        "production possibility frontier",
+        "production possibility curve",
+        "factors of production",
+        "consumer behaviour",
+        "consumer behavior",
+        "producer behaviour",
+        "producer behavior",
+        "marginal utility",
+        "marginal cost",
+        "marginal revenue",
+        "average cost",
+        "fixed cost",
+        "variable cost",
+        "total cost",
+        "total revenue",
+        "economies of scale",
+        "diseconomies of scale",
+        "cost of production",
+        "means of production",
+        "economic rent",
+        "externality",
+        "externalities",
+        "taxation"
     )):
         return "finance_tax"
     return "general"
