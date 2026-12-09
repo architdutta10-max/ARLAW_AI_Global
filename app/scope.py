@@ -55,6 +55,45 @@ _PATTERNS = {
                    r"treaty|convention|sanctions|foreign jurisdiction)\b",
 }
 _COMPILED = {k: re.compile(v, re.I) for k, v in _PATTERNS.items()}
+
+# Recognise criminal-law questions expressed as factual scenarios rather
+# than explicit legal terminology. Keep ordinary property-related questions
+# outside scope unless an offence indicator is also present.
+_CRIMINAL_OFFENCE_RE = re.compile(
+    r"\b(?:theft|stealing|stolen|robbery|robbery|extortion|murder|"
+    r"assault|kidnapping|snatching|cheating|forgery|bribery|trespass|"
+    r"criminal intimidation|criminal breach of trust)\b",
+    re.I,
+)
+_DISHONEST_TAKING_RE = re.compile(
+    r"\bdishonest(?:ly)?\b[^.!?]{0,160}\b"
+    r"(?:take|takes|took|taking|steal|steals|stole|stealing|"
+    r"remove|removes|removed)\b",
+    re.I,
+)
+_UNCONSENTED_TAKING_RE = re.compile(
+    r"\b(?:take|takes|took|taking|steal|steals|stole|stealing|"
+    r"remove|removes|removed)\b[^.!?]{0,160}\b"
+    r"(?:without\s+(?:their\s+|the\s+)?consent|without\s+permission)\b",
+    re.I,
+)
+_PROPERTY_RE = re.compile(
+    r"\b(?:property|phone|mobile|wallet|money|vehicle|car|goods|"
+    r"belongings|laptop|jewell?ery|bag|bicycle|bike|item)\b",
+    re.I,
+)
+
+def is_criminal_law_query(text: str) -> bool:
+    """Recognise named offences and clear criminal fact patterns."""
+    value = str(text or "")
+    if _CRIMINAL_OFFENCE_RE.search(value):
+        return True
+    taking = (
+        _DISHONEST_TAKING_RE.search(value)
+        or _UNCONSENTED_TAKING_RE.search(value)
+    )
+    return bool(taking and _PROPERTY_RE.search(value))
+
 _FOLLOW_UP = re.compile(
     r"^\s*(?:and|also|why|how|what about|explain|elaborate|continue|"
     r"give examples|more details|summarize|summarise|in simple words|"
@@ -65,6 +104,8 @@ def assess_scope(question: str, messages=None) -> dict:
     """Allow only designated professional subject matter; inherit clear follow-ups."""
     text = str(question or "").strip()
     matched = [name for name, pattern in _COMPILED.items() if pattern.search(text)]
+    if is_criminal_law_query(text) and "legal_research" not in matched:
+        matched.append("legal_research")
     if matched:
         return {"in_scope": True, "categories": matched, "inherited": False}
     if messages and _FOLLOW_UP.search(text):

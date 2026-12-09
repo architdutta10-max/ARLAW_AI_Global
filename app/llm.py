@@ -67,6 +67,11 @@ _LEGAL_WORD_RE = re.compile(
 def classify_task(text: str) -> str:
     original = text or ""
     q = original.lower()
+    # Route criminal fact patterns to legal research even when the user
+    # does not explicitly name a statute or use the word "law".
+    from .scope import is_criminal_law_query
+    if is_criminal_law_query(original):
+        return "legal_research"
     if any(x in q for x in ("translate", "translation", "अनुवाद", "অনুবাদ")):
         return "translation"
     if any(x in q for x in ("judge", "judicial", "judgment draft", "court reasoning", "evidence matrix", "precedent comparison", " বিচার", "न्यायिक")):
