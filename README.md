@@ -489,3 +489,14 @@ These topics are routed to the appropriate legal-research workflow. Recognition
 by the scope classifier does not itself establish the legal answer or add
 authorities to the knowledge base. Responses remain subject to jurisdiction-
 matched source retrieval and the system's source-grounding and abstention rules.
+
+## Legal source-gate hardening
+
+Legal research requests require retrieved jurisdiction-matched legal knowledge
+sources. External web-search results are unverified research leads and cannot
+replace those sources or bypass legal abstention. When no matching legal source
+is retrieved, ARLAW abstains rather than presenting general web results as legal
+authority. General research can continue to use external search results.
+
+Citation-label checks are formatting checks; they do not independently verify
+source authenticity, claim support, current validity, or legal correctness.
