@@ -477,3 +477,15 @@ https://arlaw-ai-global.onrender.com
 
 The GitHub repository is:
 https://github.com/architdutta10-max/ARLAW_AI_Global
+
+## Constitutional and EWS research scope
+
+ARLAW's scope detection recognises constitutional and public-policy research
+concerning the Constitution (One Hundred and Third Amendment) Act, 2019,
+Economically Weaker Sections (EWS), Articles 15(6) and 16(6), affirmative
+action, and reservation policy.
+
+These topics are routed to the appropriate legal-research workflow. Recognition
+by the scope classifier does not itself establish the legal answer or add
+authorities to the knowledge base. Responses remain subject to jurisdiction-
+matched source retrieval and the system's source-grounding and abstention rules.
