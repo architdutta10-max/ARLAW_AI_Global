@@ -364,16 +364,23 @@ def _groq(payload):
         request_json["reasoning_effort"] = "low"
     url = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/") + "/chat/completions"
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
-    # One bounded retry for TPM/RPM 429s. Honor Groq's reset guidance; do not
-    # hammer the endpoint with immediate retries.
+    # Separate connect/read limits prevent a slow connection from consuming the
+    # full generation budget. A 429 is retried only when the provider says the
+    # reset is imminent; long quota resets should fall through to the next model.
+    timeout = (
+        max(2, min(30, int(os.getenv("ARLAW_GROQ_CONNECT_TIMEOUT", "10")))),
+        max(5, min(180, int(os.getenv("ARLAW_GROQ_READ_TIMEOUT", os.getenv("ARLAW_HOSTED_TIMEOUT", "90"))))),
+    )
     with _GROQ_REQUEST_LOCK:
-        response = requests.post(url, headers=headers, json=request_json,
-                                 timeout=int(os.getenv("ARLAW_HOSTED_TIMEOUT", "90")))
-        if response.status_code == 429:
-            delay = _retry_delay(response)
+        response = requests.post(url, headers=headers, json=request_json, timeout=timeout)
+    if response.status_code == 429:
+        delay = _retry_delay(response)
+        max_retry = max(0.0, min(5.0, float(os.getenv("ARLAW_GROQ_429_RETRY_MAX_SECONDS", "2"))))
+        if delay <= max_retry:
+            # Never hold the global request lock while sleeping.
             time.sleep(delay)
-            response = requests.post(url, headers=headers, json=request_json,
-                                     timeout=int(os.getenv("ARLAW_HOSTED_TIMEOUT", "90")))
+            with _GROQ_REQUEST_LOCK:
+                response = requests.post(url, headers=headers, json=request_json, timeout=timeout)
     response.raise_for_status()
     choice = response.json()["choices"][0]
     message = choice.get("message") or {}
@@ -389,7 +396,13 @@ def _gemini(payload):
         raise RuntimeError("GEMINI_API_KEY is not configured")
 
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
-    timeout = max(5, min(180, int(os.getenv("ARLAW_HOSTED_TIMEOUT", "90"))))
+    # Gemini can need a longer response window than Groq. Keep connection
+    # establishment bounded separately from response generation, and allow
+    # deployment-specific tuning without changing the code.
+    timeout = (
+        max(2, min(30, int(os.getenv("ARLAW_GEMINI_CONNECT_TIMEOUT", "10")))),
+        max(10, min(240, int(os.getenv("ARLAW_GEMINI_READ_TIMEOUT", "150")))),
+    )
     max_tokens = max(512, min(8192, int(os.getenv("ARLAW_MAX_COMPLETION_TOKENS", "1200"))))
 
     system_parts = []

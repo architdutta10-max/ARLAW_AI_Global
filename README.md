@@ -500,3 +500,24 @@ authority. General research can continue to use external search results.
 
 Citation-label checks are formatting checks; they do not independently verify
 source authenticity, claim support, current validity, or legal correctness.
+
+
+## Hosted provider reliability
+
+ARLAW AI Global supports hosted AI provider fallback. When a configured
+provider is unavailable, the application can attempt the next configured
+provider rather than immediately terminating the request.
+
+Hosted provider requests use bounded connection and response timeouts.
+Groq rate-limit responses are handled without unnecessary long retry waits,
+allowing provider fallback to proceed.
+
+Provider availability remains dependent on valid credentials, provider
+quotas, network connectivity, and configured provider order. Application
+health does not guarantee that every external provider is available.
+
+Run the automated test suite before release:
+
+```powershell
+.\.venv-311\Scripts\python.exe -m pytest -q --ignore=backups
+```
