@@ -477,3 +477,14 @@ https://arlaw-ai-global.onrender.com
 
 The GitHub repository is:
 https://github.com/architdutta10-max/ARLAW_AI_Global
+
+## Legal source-gate hardening
+
+Legal research requests require jurisdiction-matched legal knowledge sources.
+External web-search results are treated as unverified research leads and cannot
+replace those sources or bypass legal abstention. When no matching legal source
+is retrieved, ARLAW abstains rather than presenting general web results as legal
+authority. General research can continue to use external search results, with
+their unverified status preserved. Citation-label checks remain formatting
+checks; they do not independently verify source authenticity, claim support,
+current validity, or legal correctness.
