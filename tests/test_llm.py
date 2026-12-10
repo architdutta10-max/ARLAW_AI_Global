@@ -495,3 +495,60 @@ def test_generate_falls_back_from_groq_to_gemini(monkeypatch):
     assert answer
     assert calls == ["groq", "gemini"]
     assert meta["provider"] == "gemini"
+
+
+def test_groq_does_not_wait_for_long_429_reset_before_fallback(monkeypatch):
+    import requests
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("ARLAW_GROQ_429_RETRY_MAX_SECONDS", "2")
+    calls = []
+    slept = []
+
+    class RateLimited:
+        status_code = 429
+        headers = {"retry-after": "27"}
+        text = "rate limit"
+
+        def raise_for_status(self):
+            raise requests.HTTPError(response=self)
+
+    def fake_post(*args, **kwargs):
+        calls.append(kwargs["timeout"])
+        return RateLimited()
+
+    monkeypatch.setattr(llm.requests, "post", fake_post)
+    monkeypatch.setattr(llm.time, "sleep", lambda seconds: slept.append(seconds))
+
+    import pytest
+    with pytest.raises(requests.HTTPError):
+        llm._groq([{"role": "user", "content": "test"}])
+
+    assert len(calls) == 1
+    assert slept == []
+    assert isinstance(calls[0], tuple)
+    assert calls[0][0] == 10
+
+
+def test_gemini_uses_separate_connect_and_read_timeouts(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-test-model")
+    captured = {}
+
+    def fake_post(url, **kwargs):
+        captured.update(kwargs)
+        return SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {"candidates": [{
+                "content": {"parts": [{"text": "ok"}]},
+                "finishReason": "STOP",
+            }]},
+        )
+
+    monkeypatch.setattr(llm.requests, "post", fake_post)
+    answer, model, finish = llm._gemini([{"role": "user", "content": "test"}])
+
+    assert answer == "ok"
+    assert captured["timeout"] == (10, 150)
