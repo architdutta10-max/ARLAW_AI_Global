@@ -183,8 +183,14 @@ LEGAL_TASKS = {
 }
 
 
-def _must_abstain_without_legal_sources(task: str, use_knowledge: bool, hits: list) -> bool:
-    """Fail closed for legal work when source retrieval is absent or disabled."""
+def _must_abstain_without_legal_sources(
+    task: str, use_knowledge: bool, hits: list, *, external_results=None
+) -> bool:
+    """Require retrieved legal knowledge; web results are discovery leads only.
+
+    external_results is accepted for compatibility and observability, but it
+    never substitutes for jurisdiction-matched legal knowledge sources.
+    """
     return task in LEGAL_TASKS and (not use_knowledge or not hits)
 
 
@@ -530,7 +536,7 @@ def chat(req: ChatRequest, request: Request):
     except Exception as exc:
         # Never turn a failed search into invented evidence. Preserve the failure status.
         web_error = type(exc).__name__
-    no_legal_source = _must_abstain_without_legal_sources(task, req.use_knowledge, hits) and not web_results
+    no_legal_source = _must_abstain_without_legal_sources(task, req.use_knowledge, hits, external_results=web_results)
     # Legal answers are fail-closed: broad conceptual questions also abstain when
     # no jurisdiction-matched evidence is available. A fluent model-memory answer
     # is not an acceptable substitute for a verified legal source.
@@ -548,9 +554,9 @@ def chat(req: ChatRequest, request: Request):
             "task": task,
             "retrieval_coverage": retrieval_coverage,
             "web_research": {
-                "status": "failed" if web_error else "unavailable_or_no_results",
-                "provider": web_research_status().get("provider"),
-                "results_count": 0, "error_type": web_error,
+                "status": ("results_retrieved_unverified_not_used_as_legal_authority" if web_results else ("failed" if web_error else "unavailable_or_no_results")),
+                "provider": "tavily" if web_results else web_research_status().get("provider"),
+                "results_count": len(web_results), "error_type": web_error,
                 "limitation": web_research_status().get("limitation"),
             },
             "citation_validation": {
