@@ -10,8 +10,8 @@ SCOPE_REFUSAL = (
 )
 
 _PATTERNS = {
-    "legal_research": r"\b(law|legal|legislation|statute|acts?\s+(?:of\s+)?(?:18|19|20)\d{2}|regulation|constitution|"
-                      r"contract|tort|crime|criminal|civil|rights?|liability|compliance|"
+    "legal_research": r"\b(law|legal|legislation|statute|acts?\s+(?:of\s+)?(?:18|19|20)\d{2}|regulation|constitution|constitutional|"
+                      r"contract|tort|crime|criminal|civil|rights?|liability|amendments?|103(?:rd)?\s+(?:constitutional\s+)?amendment|economically weaker sections|EWS|EWS quota|affirmative action|reservation policy|reservation system|compliance|"
                       r"jurisdiction|court|case law|judg(?:e)?ment|precedent|litigation|article\s+\d+|section\s+\d+|"
                       r"arbitration|legal notice|petition|plaint|bail|evidence|procedure)\b",
     "economics": r"\b(econom(?:y|ic|ics|ist)|inflation|gdp|fiscal|monetary|rbi|central bank|"
@@ -46,7 +46,7 @@ _PATTERNS = {
                  r"free trade|protectionism|globalisation|globalization|law of demand|law of supply|demand|supply|duopoly|monopoly|oligopoly|monopolistic competition|perfect competition|imperfect competition|market equilibrium|market failure|market power|price elasticity|income elasticity|cross elasticity|elasticity|scarcity|opportunity cost|production possibility frontier|production possibility curve|factors of production|consumer behaviour|consumer behavior|producer behaviour|producer behavior|marginal utility|marginal cost|marginal revenue|average cost|fixed cost|variable cost|total cost|total revenue|economies of scale|diseconomies of scale|cost of production|means of production|economic rent|externality|externalities)\b",
     "governance": r"\b(governance|public policy|public administration|government|"
                   r"regulator|regulatory|institution|transparency|accountability|"
-                  r"public procurement|welfare policy|administrative reform)\b",
+                  r"public procurement|welfare policy|administrative reform|reservation policy|reservation system|affirmative action|social justice|economically weaker sections|EWS quota)\b",
     "professional": r"\b(accounting|bookkeeping|audit|tax|gst|income tax|tds|"
                     r"financial statement|balance sheet|due diligence|risk assessment|"
                     r"document review|contract review|legal drafting|case management|"
