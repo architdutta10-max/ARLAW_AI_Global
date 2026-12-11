@@ -45,3 +45,36 @@ def test_does_not_split_ordinary_prose():
     )
 
     assert _split_numbered_questions_fallback(prompt) == []
+
+
+
+def test_evidence_is_interleaved_across_questions_before_context_packing():
+    from app.main import _interleave_hits_by_question
+
+    hits = [
+        {"id": 1, "_dedupe_key": ("IN", 1), "matched_questions": [1]},
+        {"id": 2, "_dedupe_key": ("IN", 2), "matched_questions": [1]},
+        {"id": 3, "_dedupe_key": ("IN", 3), "matched_questions": [1]},
+        {"id": 4, "_dedupe_key": ("IN", 4), "matched_questions": [2]},
+        {"id": 5, "_dedupe_key": ("IN", 5), "matched_questions": [2]},
+        {"id": 6, "_dedupe_key": ("IN", 6), "matched_questions": [3]},
+    ]
+
+    ordered = _interleave_hits_by_question(hits)
+
+    assert [hit["id"] for hit in ordered] == [1, 4, 6, 2, 5, 3]
+
+
+def test_shared_evidence_is_not_duplicated_when_interleaving():
+    from app.main import _interleave_hits_by_question
+
+    shared = {
+        "id": 1, "_dedupe_key": ("IN", 1), "matched_questions": [1, 2, 3]
+    }
+    other = {
+        "id": 2, "_dedupe_key": ("IN", 2), "matched_questions": [2]
+    }
+
+    ordered = _interleave_hits_by_question([shared, other])
+
+    assert [hit["id"] for hit in ordered] == [1, 2]

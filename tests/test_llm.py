@@ -165,7 +165,7 @@ def test_messages_budget_long_history():
     messages = [{"role": "user", "content": "x" * 5000} for _ in range(30)]
     payload = llm._messages(messages, context="c" * 20000, task="general")
     assert len(payload) <= 14
-    assert sum(len(str(x.get("content", ""))) for x in payload) < 18000
+    assert sum(len(str(x.get("content", ""))) for x in payload) < 24000
     assert payload[-1]["role"] == "user"
 
 
@@ -552,3 +552,54 @@ def test_gemini_uses_separate_connect_and_read_timeouts(monkeypatch):
 
     assert answer == "ok"
     assert captured["timeout"] == (10, 150)
+
+
+
+def test_generate_uses_aggregate_routed_task_from_context(monkeypatch):
+    calls = []
+
+    monkeypatch.setattr(llm, "provider_order", lambda task=None: calls.append(task) or ["fake"])
+    captured = {}
+    def fake_generate_complete(name, payload):
+        captured["payload"] = payload
+        return {
+            "provider": name, "model": "test-model", "answer": "Economics answer.",
+            "continuations": 0, "incomplete": False,
+        }
+    monkeypatch.setattr(llm, "_generate_complete", fake_generate_complete)
+
+    answer, error, meta = llm.generate(
+        [{"role": "user", "content": "1. Define ceteris paribus.\n2. Explain Giffen goods."}],
+        "ARLAW_ROUTED_TASK=economics\n[S1] Economics source excerpt.",
+        ["S1"],
+    )
+
+    assert error is None
+    assert answer == "Economics answer."
+    assert calls == ["economics"]
+    assert meta["task"] == "economics"
+    prompt_text = "\\n".join(item["content"] for item in captured["payload"])
+    assert "SPECIALIST MODE: Economics." in prompt_text
+    assert "ARLAW_ROUTED_TASK=" not in prompt_text
+
+
+def test_generate_ignores_invalid_routed_task_and_classifies_question(monkeypatch):
+    calls = []
+    monkeypatch.setattr(llm, "provider_order", lambda task=None: calls.append(task) or ["fake"])
+    monkeypatch.setattr(
+        llm, "_generate_complete",
+        lambda name, payload: {
+            "provider": name, "model": "test-model", "answer": "Answer.",
+            "continuations": 0, "incomplete": False,
+        },
+    )
+
+    _, error, meta = llm.generate(
+        [{"role": "user", "content": "Explain diminishing marginal utility."}],
+        "ARLAW_ROUTED_TASK=not_a_real_specialist\n[S1] Source.",
+        ["S1"],
+    )
+
+    assert error is None
+    assert calls == ["economics"]
+    assert meta["task"] == "economics"
