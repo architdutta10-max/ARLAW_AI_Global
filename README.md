@@ -2,6 +2,24 @@
 
 # ARLAW AI Global - Version 4.0.0
 
+<!-- ARLAW-FINAL-VERIFICATION-2026-12-11 -->
+## Current verification status — 11 December 2026
+
+The current v4.0.0 codebase completed the following local automated checks:
+
+- **350 automated tests passed** in the project's Python 3.11 environment.
+- Python source compilation completed successfully using compileall.
+- The test suite was collected successfully.
+
+These results describe the local test run. They do not independently establish legal accuracy, completeness of jurisdictional coverage, security, or successful production deployment.
+
+ARLAW AI Global is designed for jurisdiction-aware legal, economic, judicial, governance and public-policy research. Its retrieval and evidence safeguards are intended to reduce unsupported answers; they do not guarantee that every answer is correct.
+
+Legal research outputs should be checked against current authoritative primary sources and, where appropriate, qualified professional review.
+
+---
+
+
 **Specialised legal, economic, judicial, governance and public-policy research assistant.**
 
 ## What's new in 4.0.0
