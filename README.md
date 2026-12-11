@@ -12,6 +12,16 @@
 - India is the default jurisdiction; relevant international and comparative research is supported.
 - Research status is exposed at `/api/research/status`.
 
+## Latest verified routing update ? 2026-12-11
+
+- Added dedicated economics-specialist routing for core microeconomics and macroeconomics questions.
+- Corrected classification of the law of demand and law of supply.
+- Preserved legal-research priority when economics terminology appears alongside an explicit Act, statute, court or other legal reference.
+- Expanded economics and finance routing regression coverage.
+- Local verification: Python compilation passed and the complete automated test suite passed (350 tests).
+
+These test results verify the behaviours covered by the automated suite. They do not certify legal accuracy, source completeness, security or production readiness.
+
 ## Web research configuration
 
 Set `TAVILY_API_KEY` in the deployment environment. `ARLAW_WEB_RESEARCH_ENABLED` defaults to `true`; set it to `false` to disable external search. Without the key, the application reports that live web research is unavailable and does not pretend to have searched. Search results are unverified research leads, not proof of source authority, authenticity, legal support or current validity.

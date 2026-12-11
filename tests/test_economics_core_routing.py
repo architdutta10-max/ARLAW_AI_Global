@@ -18,7 +18,7 @@ from app.llm import classify_task
     "Explain perfect competition.",
 ])
 def test_core_economics_routes_to_economics_specialist(question):
-    assert classify_task(question) == "finance_tax"
+    assert classify_task(question) == "economics"
 
 
 def test_legal_competition_question_remains_legal():
@@ -34,7 +34,7 @@ def test_legal_competition_question_remains_legal():
     "Explain the law of supply with an example.",
 ])
 def test_economic_laws_route_to_economics_specialist(question):
-    assert classify_task(question) == "finance_tax"
+    assert classify_task(question) == "economics"
 
 
 @pytest.mark.parametrize("question", [
