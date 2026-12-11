@@ -385,10 +385,10 @@ def classify_task(text: str) -> str:
 def context_limit() -> int:
     """Character budget for retrieved excerpts sent to the model (bounded, env-tunable)."""
     try:
-        value = int(os.getenv("ARLAW_CONTEXT_CHARS", "10000"))
+        value = int(os.getenv("ARLAW_CONTEXT_CHARS", "16000"))
     except ValueError:
-        value = 10000
-    return max(1500, min(16000, value))
+        value = 16000
+    return max(1500, min(24000, value))
 
 
 def fit_context(entries, limit=None):
@@ -894,8 +894,13 @@ def _high_risk_legal_number_warning(answer: str, task: str) -> bool:
 def generate(messages, context="", source_labels=None):
     """Generate with bounded continuation and one anti-repetition repair attempt."""
     question = next((str(m.get("content", "")) for m in reversed(messages) if m.get("role") == "user"), "")
-    task = classify_task(question)
-    payload = _messages(messages, context, task)
+    context_text = str(context or "")
+    routed_task = re.search(r"(?m)^ARLAW_ROUTED_TASK=([a-z_]+)\s*\n?", context_text)
+    requested_task = routed_task.group(1) if routed_task else None
+    if routed_task:
+        context_text = context_text[:routed_task.start()] + context_text[routed_task.end():]
+    task = requested_task if requested_task in SPECIALISTS else classify_task(question)
+    payload = _messages(messages, context_text, task)
     failures, primary = [], None
     order = provider_order(task)
     for name in order:

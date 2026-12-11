@@ -275,6 +275,51 @@ def _split_numbered_questions_fallback(question: str):
     return sections
 
 
+def _interleave_hits_by_question(hits):
+    """Round-robin evidence across questions so early questions cannot monopolise context."""
+    buckets = {}
+    unassigned = []
+    for hit in hits:
+        questions = hit.get("matched_questions") or (
+            [hit.get("matched_question")]
+            if hit.get("matched_question") is not None else []
+        )
+        if not questions:
+            unassigned.append(hit)
+            continue
+        for number in questions:
+            buckets.setdefault(number, []).append(hit)
+
+    ordered = []
+    seen = set()
+    question_order = sorted(
+        buckets,
+        key=lambda value: (value is None, value if isinstance(value, int) else str(value)),
+    )
+    depth = 0
+    while True:
+        added = False
+        for number in question_order:
+            bucket = buckets[number]
+            if depth < len(bucket):
+                hit = bucket[depth]
+                key = hit.get("_dedupe_key", id(hit))
+                if key not in seen:
+                    ordered.append(hit)
+                    seen.add(key)
+                added = True
+        if not added:
+            break
+        depth += 1
+
+    for hit in unassigned:
+        key = hit.get("_dedupe_key", id(hit))
+        if key not in seen:
+            ordered.append(hit)
+            seen.add(key)
+    return ordered
+
+
 def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
     """Retrieve per question and per explicit jurisdiction for GLOBAL/mixed prompts.
 
@@ -674,6 +719,9 @@ def chat(req: ChatRequest, request: Request):
             "needs_clarification": False,
             "clarification": None,
         }
+    # Spread source entries across numbered questions before applying the shared
+    # context budget. This prevents early questions from monopolising the packet.
+    hits = _interleave_hits_by_question(hits)
     context = []
     citations = []
     for i, hit in enumerate(hits, 1):
@@ -726,9 +774,23 @@ def chat(req: ChatRequest, request: Request):
                 f"sources found for {', '.join(item['jurisdictions_with_sources']) or 'none'}; "
                 f"no sources for {', '.join(item['jurisdictions_without_sources']) or 'none'}."
             )
+        for number in sorted(
+            {item.get("question") for item in retrieval_coverage if item.get("question") is not None}
+        ):
+            labels = [
+                citation["label"]
+                for citation, hit in zip(citations, hits)
+                if number in (hit.get("matched_questions") or [])
+            ]
+            coverage_lines.append(
+                f"Question {number} evidence labels: {', '.join(labels) if labels else 'none'}."
+            )
         coverage_lines.append(
-            "Answer each question independently. Use retrieved sources only for propositions they support. "
-            "For any jurisdiction or issue with no retrieved source, explicitly say it is not established by the indexed sources; do not fill the gap from memory."
+            "Answer every numbered question independently and in its original order. "
+            "Use the evidence labels mapped to that question; a source mapped to another question "
+            "must not be treated as support unless its text actually supports the proposition. "
+            "For any question with no mapped source, say it is not established by the indexed sources; "
+            "do not fill the gap from memory."
         )
         context[0] = "\n".join(coverage_lines) + "\n\n" + context[0]
 
@@ -736,6 +798,9 @@ def chat(req: ChatRequest, request: Request):
     # list (and the validator would accept) citations the model never saw.
     context_text, included = fit_context(context)
     citations = citations[:included]
+    # Preserve the aggregate per-section routing decision through the model
+    # gateway; reclassifying the full multi-question prompt can select the wrong specialist.
+    context_text = f"ARLAW_ROUTED_TASK={task}\n" + context_text
     answer, error, model_info = generate(messages, context_text, [c["label"] for c in citations])
     if error:
         answer = "ARLAW could not connect to any configured AI provider.\n\n" + error
