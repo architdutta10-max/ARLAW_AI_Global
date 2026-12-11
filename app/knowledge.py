@@ -18,7 +18,7 @@ def init_db():
             c.execute("ALTER TABLE sources ADD COLUMN category TEXT DEFAULT 'general'")
         # Backfill rows created by earlier releases without changing user-uploaded sources.
         c.execute("UPDATE sources SET category='law' WHERE file_name='bundled-curated-digest'")
-        c.execute("UPDATE sources SET category='economy' WHERE file_name='bundled-curated-digest' AND (lower(title) LIKE '%economic change%' OR lower(title) LIKE '%food,%' OR lower(title) LIKE '%energy and critical%' OR lower(title) LIKE '%macroeconomic%' OR lower(title) LIKE '%trade, logistics%')")
+        c.execute("UPDATE sources SET category='economy' WHERE file_name='bundled-curated-digest' AND (lower(title) LIKE '%economic change%' OR lower(title) LIKE '%food,%' OR lower(title) LIKE '%energy and critical%' OR lower(title) LIKE '%macroeconomic%' OR lower(title) LIKE '%trade, logistics%' OR lower(title) LIKE 'economics ?%' OR lower(title) LIKE 'india economics ?%')")
         # A generic institution homepage is not a document-level citation URL.
         for sid, url in c.execute("SELECT id, source_url FROM sources WHERE COALESCE(source_url,'')<>''").fetchall():
             if not _specific_source_url(url):
@@ -56,7 +56,8 @@ def infer_category(title="", text="", file_name=""):
     """Conservative source category used to keep unrelated bundled material out of retrieval."""
     label = f"{title} {file_name}".lower()
     economic_markers = ("economic change", "food, agriculture", "food-shortage", "energy and critical",
-                        "macroeconomic", "trade, logistics", "shortage monitoring", "supply-chain")
+                        "macroeconomic", "trade, logistics", "shortage monitoring", "supply-chain",
+                        "economics ?", "india economics ?")
     if any(marker in label for marker in economic_markers):
         return "economy"
     if file_name == "bundled-curated-digest":
@@ -188,6 +189,47 @@ def search(query, top_k=6, jurisdiction="GLOBAL", task=None):
     # conclusion: the model still has to support every proposition from excerpts.
     query_lower = (query or "").lower()
     expansions = []
+
+    # Economics concept aliases: retrieval vocabulary only, not answer evidence.
+    economics_expansions = [
+        (r"\b(?:diminishing marginal utility|additional satisfaction|successive units)\b",
+         ["diminishing", "marginal", "utility", "consumption", "additional", "satisfaction"]),
+        (r"\b(?:ceteris paribus|other things remaining equal)\b",
+         ["ceteris", "paribus", "constant", "unchanged", "assumption"]),
+        (r"\b(?:price ceiling|maximum price|legal maximum)\b",
+         ["ceiling", "maximum", "binding", "equilibrium", "shortage", "excess", "demand"]),
+        (r"\b(?:minimum wage|wage floor)\b",
+         ["minimum", "wage", "labour", "labor", "surplus", "unemployment", "excess", "supply"]),
+        (r"\b(?:variable proportions|marginal product|total product)\b",
+         ["variable", "proportions", "marginal", "product", "negative", "output", "falls"]),
+        (r"\b(?:lpg|liberalisation|liberalization|privatisation|privatization|globalisation|globalization)\b",
+         ["1991", "liberalisation", "liberalization", "privatisation", "privatization", "globalisation", "globalization", "reforms"]),
+        (r"\b(?:industrial policy resolution|schedule a|schedule b|schedule c)\b",
+         ["1956", "industrial", "policy", "resolution", "schedule", "state", "private", "industry"]),
+        (r"\b(?:planning commission|niti aayog)\b",
+         ["niti", "aayog", "2015", "replacement", "replaced", "commission"]),
+        (r"\b(?:informal sector|unorganised sector|unorganized sector)\b",
+         ["informal", "unorganised", "unorganized", "employment", "security", "benefits", "social"]),
+        (r"\b(?:sustainable development|future generations)\b",
+         ["sustainable", "development", "present", "future", "generation", "needs", "environment"]),
+        (r"\b(?:census|complete enumeration)\b",
+         ["census", "enumeration", "every", "unit", "population"]),
+        (r"\b(?:mean|arithmetic average|extreme values|outliers)\b",
+         ["mean", "arithmetic", "extreme", "values", "outliers", "observations"]),
+        (r"\b(?:median|middle value)\b",
+         ["median", "middle", "ordered", "ascending", "descending", "observations"]),
+        (r"\b(?:karl pearson|pearson coefficient|coefficient of correlation|linear correlation)\b",
+         ["karl", "pearson", "coefficient", "correlation", "linear", "variables"]),
+        (r"\b(?:base year|reference year)\b",
+         ["base", "year", "reference", "price", "comparison", "index"]),
+        (r"\b(?:giffen|inferior good|income effect|substitution effect)\b",
+         ["giffen", "inferior", "income", "effect", "substitution", "upward", "demand"]),
+        (r"\b(?:veblen|conspicuous consumption|status goods?)\b",
+         ["veblen", "status", "prestige", "conspicuous", "consumption", "price"]),
+    ]
+    for pattern, words in economics_expansions:
+        if re.search(pattern, query_lower, flags=re.IGNORECASE):
+            expansions.extend(words)
     if re.search(r"\b(conceal(?:s|ed|ing|ment)?|falsif(?:y|ies|ied|ication)|false accounts?)\b", query_lower):
         expansions.extend(["fraud", "concealment", "false", "statements", "deceive"])
     if re.search(r"\b(transfers?|diverts?|misappropriat(?:e|es|ed|ion)?)\b", query_lower) and re.search(r"\bassets?\b", query_lower):

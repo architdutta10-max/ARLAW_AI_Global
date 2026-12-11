@@ -7,7 +7,7 @@
 
 The current v4.0.0 codebase completed the following local automated checks:
 
-- **350 automated tests passed** in the project's Python 3.11 environment.
+- **400 automated tests passed** in the project's Python 3.11 environment.
 - Python source compilation completed successfully using compileall.
 - The test suite was collected successfully.
 
@@ -33,10 +33,11 @@ Legal research outputs should be checked against current authoritative primary s
 ## Latest verified routing update ? 2026-12-11
 
 - Added dedicated economics-specialist routing for core microeconomics and macroeconomics questions.
+- Added 11 curated economics knowledge records covering consumer theory, market interventions, Indian economic reforms, planning, employment, sustainability and statistics.
 - Corrected classification of the law of demand and law of supply.
 - Preserved legal-research priority when economics terminology appears alongside an explicit Act, statute, court or other legal reference.
 - Expanded economics and finance routing regression coverage.
-- Local verification: Python compilation passed and the complete automated test suite passed (350 tests).
+- Local verification: Python 3.11 compilation passed; the complete automated test suite passed (400 tests); legal/economics precedence regressions passed (9 tests); economics expansion tests passed (62 tests).
 
 These test results verify the behaviours covered by the automated suite. They do not certify legal accuracy, source completeness, security or production readiness.
 
