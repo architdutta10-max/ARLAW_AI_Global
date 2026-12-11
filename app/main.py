@@ -222,6 +222,59 @@ def _section_task(text: str) -> str:
 
     return task
 
+
+def _split_numbered_questions_fallback(question: str):
+    """Split sequential numbered questions while preserving wrapped lines."""
+    import re
+
+    lines = (question or "").splitlines()
+    starts = []
+
+    pattern = re.compile(
+        r"^\s*(?:Q(?:uestion)?\s*)?(\d{1,2})\\?[.)]\s+(.+?)\s*$",
+        re.IGNORECASE,
+    )
+
+    for index, line in enumerate(lines):
+        match = pattern.match(line)
+        if match:
+            starts.append((index, int(match.group(1)), match.group(2)))
+
+    if len(starts) < 2 or starts[0][1] != 1:
+        return []
+
+    numbers = [item[1] for item in starts]
+    if numbers != list(range(1, len(numbers) + 1)):
+        return []
+
+    sections = []
+    preamble = "\n".join(lines[:starts[0][0]]).strip()
+
+    for position, (line_index, number, first_line) in enumerate(starts):
+        end = (
+            starts[position + 1][0]
+            if position + 1 < len(starts)
+            else len(lines)
+        )
+
+        continuation = "\n".join(lines[line_index + 1:end]).strip()
+        body = first_line
+
+        if continuation:
+            body += "\n" + continuation
+
+        if position == 0 and preamble:
+            body = preamble + "\n" + body
+
+        sections.append({
+            "number": number,
+            "title": "",
+            "text": body.strip(),
+        })
+
+    return sections
+
+
 def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
     """Retrieve per question and per explicit jurisdiction for GLOBAL/mixed prompts.
 
@@ -229,6 +282,14 @@ def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
     it remains the sole jurisdiction searched. Missing sources are recorded per section.
     """
     sections = _split_research_sections(question)
+
+    # Support plain numbered question lists when the standard
+    # research-section parser does not split them.
+    if len(sections) <= 1:
+        numbered_sections = _split_numbered_questions_fallback(question)
+        if numbered_sections:
+            sections = numbered_sections
+
     combined_hits = []
     seen_ids = set()
     coverage = []
@@ -249,6 +310,8 @@ def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
         per_jurisdiction = []
         # Allocate source slots across jurisdictions before packing the context.
         # One country must not consume the entire context budget in a global query.
+        # Preserve up to three sources per question and jurisdiction.
+        # The overall 24-source cap is removed so later questions retain evidence.
         requested_k = min(max(int(top_k), 1), 3)
         if len(jurisdictions) >= 2:
             per_jurisdiction_k = 1
@@ -263,10 +326,30 @@ def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
                     hit.get("title"), hit.get("jurisdiction"), hit.get("content", "")[:120]
                 )
                 if dedupe_key in seen_ids:
+                    for existing_hit in combined_hits:
+                        if existing_hit.get("_dedupe_key") == dedupe_key:
+                            matched = existing_hit.setdefault(
+                                "matched_questions", []
+                            )
+                            question_number = section.get("number")
+
+                            if (
+                                question_number is not None
+                                and question_number not in matched
+                            ):
+                                matched.append(question_number)
+                            break
                     continue
+
                 seen_ids.add(dedupe_key)
                 hit = dict(hit)
+                hit["_dedupe_key"] = dedupe_key
                 hit["matched_question"] = section.get("number")
+                hit["matched_questions"] = (
+                    [section.get("number")]
+                    if section.get("number") is not None
+                    else []
+                )
                 combined_hits.append(hit)
 
         retrieved_codes = [item["jurisdiction"] for item in per_jurisdiction if item["sources"]]
@@ -288,7 +371,7 @@ def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
         "judicial_research", "document_review",
     }
     aggregate_task = "legal_research" if any(task in legal_tasks for task in section_tasks) else classify_task(question)
-    return combined_hits[:24], coverage, aggregate_task
+    return combined_hits, coverage, aggregate_task
 
 
 @asynccontextmanager

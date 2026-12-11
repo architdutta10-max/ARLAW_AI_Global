@@ -1,4 +1,4 @@
-<!-- ARLAW-4.0.0-RELEASE-SECTION -->
+﻿<!-- ARLAW-4.0.0-RELEASE-SECTION -->
 
 # ARLAW AI Global - Version 4.0.0
 
@@ -37,7 +37,7 @@ Legal research outputs should be checked against current authoritative primary s
 - Corrected classification of the law of demand and law of supply.
 - Preserved legal-research priority when economics terminology appears alongside an explicit Act, statute, court or other legal reference.
 - Expanded economics and finance routing regression coverage.
-- Local verification: Python 3.11 compilation passed; the complete automated test suite passed (400 tests); legal/economics precedence regressions passed (9 tests); economics expansion tests passed (62 tests).
+- Local verification: Python 3.11 compilation passed; the complete automated test suite passed (404 tests); legal/economics precedence regressions passed (9 tests); economics expansion tests passed (62 tests).
 
 These test results verify the behaviours covered by the automated suite. They do not certify legal accuracy, source completeness, security or production readiness.
 
@@ -550,3 +550,15 @@ Run the automated test suite before release:
 ```powershell
 .\.venv-311\Scripts\python.exe -m pytest -q --ignore=backups
 ```
+
+## Multi-question retrieval reliability
+
+The research retrieval pipeline now supports sequential numbered-question prompts,
+including escaped Markdown numbering and wrapped question text. Multi-question
+retrieval preserves up to three sources per question and no longer applies a
+global 24-source truncation that could discard evidence for later questions.
+Deduplicated evidence retains question-coverage metadata.
+
+Validation: 404 project tests passed using
+`pytest -q tests --import-mode=importlib`.
+
