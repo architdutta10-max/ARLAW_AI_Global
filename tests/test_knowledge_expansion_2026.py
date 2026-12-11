@@ -128,3 +128,129 @@ def test_legal_fail_closed_jurisdiction_filter_is_preserved(seeded_db):
     )
     assert results
     assert all(row["jurisdiction"] == "IN" for row in results)
+
+
+@pytest.mark.parametrize("question, expected_title, evidence", [
+    ("Which law states that additional satisfaction falls as consumption increases?",
+     "Economics ? consumer utility, diminishing marginal utility and ceteris paribus",
+     "diminishing marginal utility"),
+    ("What is the Latin term for other things remaining equal?",
+     "Economics ? consumer utility, diminishing marginal utility and ceteris paribus",
+     "ceteris paribus"),
+    ("A legal maximum price set below equilibrium is called what?",
+     "Economics ? price ceilings, minimum wages and the law of variable proportions",
+     "price ceiling"),
+    ("A legal minimum wage set above equilibrium creates what?",
+     "Economics ? price ceilings, minimum wages and the law of variable proportions",
+     "excess supply of labour"),
+    ("In the law of variable proportions, what happens when marginal product becomes negative?",
+     "Economics ? price ceilings, minimum wages and the law of variable proportions",
+     "total product falls"),
+    ("In which year were India's major LPG reforms introduced?",
+     "Economics ? India LPG reforms and the 1991 economic policy changes",
+     "introduced in 1991"),
+    ("Which Industrial Policy Resolution has three schedules?",
+     "Economics ? Industrial Policy Resolution 1956 and its three schedules",
+     "schedule a"),
+    ("Which institution replaced the Planning Commission in 2015?",
+     "Economics ? Planning Commission replaced by NITI Aayog in 2015",
+     "niti aayog"),
+    ("Workers without job security or social benefits belong to which sector?",
+     "Economics ? informal and unorganised employment in India",
+     "social security"),
+    ("What is development that meets present needs without compromising future generations?",
+     "Economics ? sustainable development and intergenerational needs",
+     "future generations"),
+    ("What is complete enumeration of every unit called?",
+     "Economics ? census enumeration, mean, median and Karl Pearson correlation",
+     "complete enumeration"),
+    ("Which measure of central tendency is most affected by extreme values?",
+     "Economics ? census enumeration, mean, median and Karl Pearson correlation",
+     "arithmetic mean"),
+    ("What is the middle value in an ordered dataset called?",
+     "Economics ? census enumeration, mean, median and Karl Pearson correlation",
+     "median"),
+    ("What does Karl Pearson's coefficient measure?",
+     "Economics ? census enumeration, mean, median and Karl Pearson correlation",
+     "linear correlation"),
+    ("What is the reference year used for comparing price changes called?",
+     "Economics ? base year as the reference year for price comparisons",
+     "base year"),
+    ("What type of demand curve does a Giffen good have?",
+     "Economics ? Giffen goods, inferior goods and income and substitution effects",
+     "upward"),
+    ("Is a Giffen good always an inferior good?",
+     "Economics ? Giffen goods, inferior goods and income and substitution effects",
+     "inferior good"),
+    ("Is every inferior good a Giffen good?",
+     "Economics ? Giffen goods, inferior goods and income and substitution effects",
+     "not every inferior good"),
+    ("What explains the upward demand relationship for a Giffen good?",
+     "Economics ? Giffen goods, inferior goods and income and substitution effects",
+     "income effect"),
+    ("Why are Veblen goods purchased?",
+     "Economics ? Veblen goods, status consumption and conspicuous consumption",
+     "status"),
+])
+def test_twenty_economics_questions_retrieve_supporting_evidence(
+    seeded_db, question, expected_title, evidence
+):
+    results = seeded_db.search(question, 20, "IN", "finance_tax")
+    matching = [row for row in results if row["title"] == expected_title]
+    assert matching, (question, [row["title"] for row in results])
+    assert any(
+        evidence.lower() in row["content"].lower()
+        for row in matching
+    ), (question, evidence, [row["content"][:500] for row in matching])
+    assert all(row["category"] in {"economy", "general"} for row in results)
+
+
+@pytest.mark.parametrize("question", [
+    "Which law states that additional satisfaction falls as consumption increases?",
+    "What is ceteris paribus?",
+    "What is a binding price ceiling?",
+    "What happens when a minimum wage is above equilibrium?",
+    "What happens when marginal product is negative?",
+    "When were India's LPG reforms introduced?",
+    "Explain the Industrial Policy Resolution 1956.",
+    "Which institution replaced the Planning Commission?",
+    "Define the informal sector.",
+    "Define sustainable development.",
+    "What is complete enumeration?",
+    "Which average is affected by outliers?",
+    "Define median.",
+    "What does Karl Pearson correlation measure?",
+    "What is a base year?",
+    "Explain Giffen goods.",
+    "Is a Giffen good an inferior good?",
+    "Are all inferior goods Giffen goods?",
+    "Explain the income and substitution effects in Giffen goods.",
+    "What are Veblen goods?",
+])
+def test_twenty_economics_prompts_route_to_economics(question):
+    from app.llm import classify_task
+    assert classify_task(question) == "economics", (
+        question, classify_task(question)
+    )
+
+
+def test_new_economics_sources_remain_economy_after_database_reinitialisation(seeded_db):
+    seeded_db.init_db()
+    seeded_db.seed_builtin_knowledge()
+    titles = {
+        "Economics ? consumer utility, diminishing marginal utility and ceteris paribus",
+        "Economics ? price ceilings, minimum wages and the law of variable proportions",
+        "Economics ? Giffen goods, inferior goods and income and substitution effects",
+        "Economics ? Veblen goods, status consumption and conspicuous consumption",
+        "Economics ? India LPG reforms and the 1991 economic policy changes",
+        "Economics ? Industrial Policy Resolution 1956 and its three schedules",
+        "Economics ? Planning Commission replaced by NITI Aayog in 2015",
+        "Economics ? informal and unorganised employment in India",
+        "Economics ? sustainable development and intergenerational needs",
+        "Economics ? census enumeration, mean, median and Karl Pearson correlation",
+        "Economics ? base year as the reference year for price comparisons",
+    }
+    rows = seeded_db.list_sources()
+    found = {row["title"]: row["category"] for row in rows if row["title"] in titles}
+    assert set(found) == titles, (titles - set(found))
+    assert all(category == "economy" for category in found.values()), found

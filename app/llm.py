@@ -117,6 +117,142 @@ def classify_task(text: str) -> str:
         if not separate_legal_reference:
             return "economics"
 
+    # Specific economics concepts take priority over the generic word
+    # "law" (for example, "Which law states that marginal utility falls?").
+    # Explicit legal references have already been checked above.
+    economics_concept_markers = (
+        "diminishing marginal utility",
+        "additional satisfaction",
+        "marginal utility",
+        "ceteris paribus",
+        "law of variable proportions",
+        "marginal product",
+        "total product",
+        "price ceiling",
+        "price ceilings",
+        "maximum price",
+        "minimum wage",
+        "wage floor",
+        "lpg reforms",
+        "liberalisation",
+        "liberalization",
+        "privatisation",
+        "privatization",
+        "globalisation",
+        "globalization",
+        "industrial policy resolution",
+        "planning commission",
+        "niti aayog",
+        "informal sector",
+        "unorganised sector",
+        "unorganized sector",
+        "sustainable development",
+        "future generations",
+        "complete enumeration",
+        "census method",
+        "arithmetic mean",
+        "extreme values",
+        "outliers",
+        "median",
+        "karl pearson",
+        "pearson coefficient",
+        "coefficient of correlation",
+        "linear correlation",
+        "base year",
+        "reference year",
+        "giffen",
+        "veblen",
+        "inferior good",
+        "inferior goods",
+        "substitution effect",
+        "income effect",
+        "conspicuous consumption",
+    )
+    # Preserve legal intent when an economics keyword appears inside
+    # an explicitly legal question. Do not treat the generic word "law"
+    # alone as a legal reference: "law of diminishing marginal utility"
+    # is an economics question.
+    # Explicit legal references take priority over economics keywords.
+    # A generic use of "law" alone must not override economics routing.
+    # Explicit legal language must override economics concept markers.
+    # The generic word "law" alone is deliberately excluded.
+    # Remove explicitly negated legal-topic instructions before
+    # checking legal intent. This prevents ordinary writing requests
+    # such as "do not discuss laws" from becoming legal research.
+    legal_intent_text = re.sub(
+        r"\b(?:do not|don't|dont|avoid|without)\s+"
+        r"(?:(?:discuss(?:ing)?|mention(?:ing)?|include|cover|"
+        r"talk(?:ing)? about|address(?:ing)?)\s+)?"
+        r"(?:any\s+)?(?:laws?|legal(?:\s+(?:regulations?|rules?|issues?|topics?|matters?))?|acts?|statutes?|court\s+cases?)"
+        r"(?:\s+(?:or|and)\s+(?:any\s+)?(?:laws?|legal(?:\s+(?:regulations?|rules?|issues?|topics?|matters?))?|acts?|statutes?|court\s+cases?))*",
+        " ",
+        q,
+        flags=re.IGNORECASE,
+    )
+
+    # Remove conversational "act as" instructions before every
+    # legal-intent check. This is not a reference to legislation.
+    legal_intent_text = re.sub(
+        r"\bact\s+as\b",
+        " ",
+        legal_intent_text,
+        flags=re.IGNORECASE,
+    )
+
+    # Use whole-word matching. In particular, "act" must not match
+    # the ending of "fact", and ordinary "article writing" is not law.
+    explicit_legal_terms = (
+        "legal",
+        "legislation",
+        "statute",
+        "statutory",
+        "act",
+        "acts",
+        "section",
+        "sections",
+        "court",
+        "courts",
+        "judgment",
+        "judgements",
+        "judgement",
+        "precedent",
+        "precedents",
+        "jurisdiction",
+        "litigation",
+        "regulation",
+        "regulations",
+        "regulatory",
+        "competition law",
+    )
+
+    # "Act as ..." is an ordinary instruction, not a statutory citation.
+    # Remove this phrase before checking for named Acts or the word "act".
+    legal_reference_text = re.sub(
+        r"\\bact\\s+as\\b",
+        " ",
+        legal_intent_text,
+        flags=re.IGNORECASE,
+    )
+
+    explicit_legal_reference = (
+        _mentions_act(legal_reference_text)
+        or any(
+            re.search(
+                rf"(?<![a-z]){re.escape(term)}(?![a-z])",
+                legal_reference_text,
+            )
+            for term in explicit_legal_terms
+        )
+    )
+
+    # Explicit positive legal references take priority over economics
+    # keywords, but generic words such as "law" and "article" do not.
+    if explicit_legal_reference:
+        return "legal_research"
+
+    if any(term in q for term in economics_concept_markers):
+        return "economics"
+
     # Remove explicitly negated legal-topic instructions before checking
     # legal intent. Preserve positive legal references elsewhere in the prompt.
     legal_intent_text = re.sub(
@@ -162,7 +298,21 @@ def classify_task(text: str) -> str:
         "inflation", "deflation", "unemployment",
         "fiscal policy", "monetary policy", "balance of payments",
         "balance of trade", "foreign trade", "international trade",
-        "per capita income", "purchasing power"
+        "per capita income", "purchasing power",
+        "diminishing marginal utility", "ceteris paribus",
+        "price ceiling", "price ceilings", "maximum price",
+        "minimum wage", "wage floor", "law of variable proportions",
+        "marginal product", "total product",
+        "lpg reforms", "liberalisation", "liberalization",
+        "industrial policy resolution", "planning commission", "niti aayog",
+        "informal sector", "unorganised sector", "unorganized sector",
+        "sustainable development", "future generations",
+        "complete enumeration", "census method", "arithmetic mean",
+        "extreme values", "outliers", "median", "karl pearson",
+        "pearson coefficient", "coefficient of correlation",
+        "base year", "reference year", "giffen", "veblen",
+        "inferior good", "inferior goods", "substitution effect",
+        "income effect", "conspicuous consumption"
     )
     if any(term in q for term in economics_terms):
         return "economics"
