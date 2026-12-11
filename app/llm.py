@@ -32,6 +32,7 @@ SPECIALISTS = {
     "ca_tax": "SPECIALIST MODE: Chartered-accountancy and tax support. Identify jurisdiction, tax year/assessment year, applicable law and effective date. Show calculation steps, distinguish general information from formal tax advice, flag thresholds/rates requiring current official verification, and never claim authority to sign, attest, certify or audit.",
     "judicial_research": "SPECIALIST MODE: Judicial research support only. Organise issues, procedural history, party submissions, evidence references and potentially relevant precedents. Distinguish allegations, admitted facts, evidence, findings and legal holdings. Present competing arguments and uncertainty neutrally. Never decide guilt, liability, credibility or outcome; never impersonate a judge or issue a judgment.",
     "finance_tax": "SPECIALIST MODE: Economics, finance and tax. State jurisdiction, tax year, accounting/reporting standard, assumptions and calculation method. Distinguish law from financial opinion.",
+    "economics": "SPECIALIST MODE: Economics. Identify the relevant microeconomic or macroeconomic concept, define terms, explain relationships and assumptions, show formulas or calculations where appropriate, distinguish nominal from real values, and state the period and data limitations. Do not invent statistics or sources.",
     "document_review": "SPECIALIST MODE: Document analysis. Separate text actually present from inference, identify missing clauses/risks, quote only short relevant fragments and do not assume authenticity or enforceability.",
     "translation": "SPECIALIST MODE: Translation. Preserve meaning and defined legal terms; flag terms with no exact equivalent. Do not add legal advice unless asked.",
     "general": "SPECIALIST MODE: General explanation and research. Be accurate, structured and explicit about uncertainty.",
@@ -114,7 +115,7 @@ def classify_task(text: str) -> str:
             )
         )
         if not separate_legal_reference:
-            return "finance_tax"
+            return "economics"
 
     # Remove explicitly negated legal-topic instructions before checking
     # legal intent. Preserve positive legal references elsewhere in the prompt.
@@ -136,6 +137,36 @@ def classify_task(text: str) -> str:
         or any(x in legal_intent_text for x in ("\u0986\u0987\u09a8", "\u0915\u093e\u0928\u0942\u0928"))
     ):
         return "legal_research"
+    # Dedicated economics routing. Keep this after explicit legal-intent
+    # detection so competition law, statutory economics and other genuine
+    # legal questions retain the legal research safeguards.
+    economics_terms = (
+        "economy", "economic", "economics", "microeconomics",
+        "macroeconomics", "gdp", "gnp", "nnp", "national income",
+        "national income accounting", "economic growth",
+        "economic development", "perfect competition",
+        "imperfect competition", "monopolistic competition",
+        "monopoly", "oligopoly", "duopoly", "market structure",
+        "market structures", "market equilibrium", "market failure",
+        "market power", "demand and supply", "law of demand",
+        "law of supply", "price elasticity", "income elasticity",
+        "cross elasticity", "elasticity of demand",
+        "elasticity of supply", "opportunity cost", "scarcity",
+        "production possibility frontier", "production possibility curve",
+        "factors of production", "marginal utility", "marginal cost",
+        "marginal revenue", "average cost", "fixed cost",
+        "variable cost", "total cost", "total revenue",
+        "economies of scale", "diseconomies of scale",
+        "consumer behaviour", "consumer behavior",
+        "producer behaviour", "producer behavior",
+        "inflation", "deflation", "unemployment",
+        "fiscal policy", "monetary policy", "balance of payments",
+        "balance of trade", "foreign trade", "international trade",
+        "per capita income", "purchasing power"
+    )
+    if any(term in q for term in economics_terms):
+        return "economics"
+
     # Broad finance words are a fallback, after explicit legal intent has been
     # considered. This prevents e.g. a competition-law/tax question from being
     # routed away from the legal retrieval and evidence safeguards.

@@ -25,5 +25,16 @@ ROUTER = llm.classify_task
     'What is taxation?',
 ])
 def test_financial_questions_route_to_finance_specialist(question):
-    assert ROUTER(question) == 'finance_tax', question
+    expected = (
+        "economics"
+        if question in {
+            "Explain international trade.",
+            "What is inflation?",
+            "Explain GDP.",
+            "What is monetary policy?",
+            "What is fiscal policy?",
+        }
+        else "finance_tax"
+    )
+    assert ROUTER(question) == expected, question
 

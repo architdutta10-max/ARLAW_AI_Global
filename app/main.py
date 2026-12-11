@@ -195,12 +195,32 @@ def _must_abstain_without_legal_sources(
 
 
 def _section_task(text: str) -> str:
-    """Prevent economic keywords from masking an explicitly legal research task."""
+    """Route explicit legal/regulatory questions to legal research before economics."""
+    text = text or ""
     task = classify_task(text)
-    if task in {"finance_tax", "accounting", "ca_tax", "general"} and _LEGAL_TOPIC_MARKER.search(text or ""):
-        return "legal_research"
-    return task
 
+    # Explicit legal and regulatory signals take priority over economics.
+    # Broad terms such as "competition" and "international trade" are
+    # deliberately excluded because they also describe ordinary economics.
+    explicit_legal_context = re.compile(
+        r"\b(?:"
+        r"legal|court|case|statute|constitution|constitutional|"
+        r"regulation|regulatory|rights|contract|fraud|sanctions?|"
+        r"antitrust|privacy|data protection|jurisdiction|criminal|civil|"
+        r"burden of proof|compliance|liability|rbi|gdpr|"
+        r"supreme court|export[- ]controls?|customs law|trade compliance|"
+        r"embargo(?:es)?|competition law|cartelisation|cartelization"
+        r")\b",
+        re.I,
+    )
+
+    if explicit_legal_context.search(text):
+        return "legal_research"
+
+    if task in {"finance_tax", "accounting", "ca_tax", "general"} and _LEGAL_TOPIC_MARKER.search(text):
+        return "legal_research"
+
+    return task
 
 def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
     """Retrieve per question and per explicit jurisdiction for GLOBAL/mixed prompts.
