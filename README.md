@@ -36,7 +36,7 @@ The v4.0.2 knowledge and evidence-routing update includes:
 - Regression tests for repeated question numbering and economics/legal routing.
 
 Local verification on Python 3.11:
-- **446 automated tests passed.**
+- **450 automated tests passed.**
 - Python application and test compilation passed.
 - Git whitespace validation passed.
 
