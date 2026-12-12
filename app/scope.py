@@ -1,4 +1,4 @@
-﻿"""Strict professional-purpose gate for ARLAW AI Global."""
+"""Strict professional-purpose gate for ARLAW AI Global."""
 from __future__ import annotations
 import re
 
@@ -10,11 +10,11 @@ SCOPE_REFUSAL = (
 )
 
 _PATTERNS = {
-    "legal_research": r"\b(law|legal|legislation|statute|acts?\s+(?:of\s+)?(?:18|19|20)\d{2}|regulation|constitution|constitutional|"
+    "legal_research": r"\b(legal|legislation|statute|labour\s+code|labor\s+code|acts?\s+(?:of\s+)?(?:18|19|20)\d{2}|regulation|constitution|constitutional|"
                       r"contract|tort|crime|criminal|civil|rights?|liability|amendments?|103(?:rd)?\s+(?:constitutional\s+)?amendment|economically weaker sections|EWS|EWS quota|affirmative action|reservation policy|reservation system|compliance|"
                       r"jurisdiction|court|case law|judg(?:e)?ment|precedent|litigation|article\s+\d+|section\s+\d+|"
                       r"arbitration|legal notice|petition|plaint|bail|evidence|procedure)\b",
-    "economics": r"\b(econom(?:y|ic|ics|ist)|inflation|gdp|fiscal|monetary|rbi|central bank|"
+    "economics": r"\b(econom(?:y|ic|ics|ist)|microeconomics|macroeconomics|price ceilings?|maximum price|price controls?|price floors?|wage floors?|minimum wage|diminishing marginal utility|marginal utility|additional satisfaction|law of variable proportions|marginal product|total product|consumer surplus|producer surplus|law of demand|law of supply|ceteris paribus|other things remaining equal|other things being equal|all else equal|inflation|gdp|fiscal|monetary|rbi|central bank|"
                  r"public finance|market structure|competition policy|trade policy|"
                  r"employment|labour market|unemployment|poverty|inequality|budget|"
                  r"interest rate|exchange rate|economic policy|trade union|trade unions|"
@@ -55,6 +55,8 @@ _PATTERNS = {
                    r"treaty|convention|sanctions|foreign jurisdiction)\b",
 }
 _COMPILED = {k: re.compile(v, re.I) for k, v in _PATTERNS.items()}
+
+_ECONOMICS_LAW_RE = re.compile(r"\b(?:law of (?:demand|supply|diminishing marginal utility|variable proportions))\b", re.I)
 
 # Recognise criminal-law questions expressed as factual scenarios rather
 # than explicit legal terminology. Keep ordinary property-related questions
@@ -104,6 +106,17 @@ def assess_scope(question: str, messages=None) -> dict:
     """Allow only designated professional subject matter; inherit clear follow-ups."""
     text = str(question or "").strip()
     matched = [name for name, pattern in _COMPILED.items() if pattern.search(text)]
+    # Economics concepts such as "legal maximum price" describe market
+    # interventions, not legal research. Strip this narrowly-defined false hit.
+    economics_price_control = re.search(
+        r"\blegal\s+(?:maximum\s+price|price\s+ceiling|minimum\s+wage|wage\s+floor)\b",
+        text, re.I,
+    )
+    if economics_price_control and "economics" in matched:
+        matched = [name for name in matched if name != "legal_research"]
+    if re.search(r"\blaw\s+of\s+(?!demand\b|supply\b|diminishing\s+marginal\s+utility\b|variable\s+proportions\b)[a-z]", text, re.I):
+        if "legal_research" not in matched:
+            matched.append("legal_research")
     if is_criminal_law_query(text) and "legal_research" not in matched:
         matched.append("legal_research")
     if matched:
