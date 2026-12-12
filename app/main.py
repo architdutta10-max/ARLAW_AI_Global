@@ -214,7 +214,18 @@ def _section_task(text: str) -> str:
         re.I,
     )
 
-    if explicit_legal_context.search(text):
+    # In introductory economics, "legal maximum price" and "legal minimum wage"
+    # describe price controls, not a request for legal research. Strip only these
+    # exact phrases before applying the legal-intent override; references to Acts,
+    # statutes, courts, sections and codes remain legal.
+    routing_text = re.sub(
+        r"\blegal\s+(?=(?:maximum\s+price|price\s+ceiling|"
+        r"minimum\s+wage|wage\s+floor)\b)",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if explicit_legal_context.search(routing_text):
         return "legal_research"
 
     if task in {"finance_tax", "accounting", "ca_tax", "general"} and _LEGAL_TOPIC_MARKER.search(text):
@@ -280,7 +291,7 @@ def _interleave_hits_by_question(hits):
     buckets = {}
     unassigned = []
     for hit in hits:
-        questions = hit.get("matched_questions") or (
+        questions = hit.get("matched_question_ids") or hit.get("matched_questions") or (
             [hit.get("matched_question")]
             if hit.get("matched_question") is not None else []
         )
@@ -340,7 +351,11 @@ def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
     coverage = []
     section_tasks = []
 
-    for section in sections:
+    for section_index, section in enumerate(sections, start=1):
+        # section_id is unique across the whole request. Numbered lists often restart
+        # at 1 under separate subject headings; the visible question number alone
+        # must never be used as the evidence-association key.
+        section_id = section_index
         # The heading often carries the jurisdiction/topic (e.g. "Privacy: Germany").
         # Keep it in the routing/search query rather than silently dropping it.
         body = section["text"] or question
@@ -377,11 +392,10 @@ def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
                                 "matched_questions", []
                             )
                             question_number = section.get("number")
-
-                            if (
-                                question_number is not None
-                                and question_number not in matched
-                            ):
+                            matched_ids = existing_hit.setdefault("matched_question_ids", [])
+                            if section_id not in matched_ids:
+                                matched_ids.append(section_id)
+                            if question_number is not None and question_number not in matched:
                                 matched.append(question_number)
                             break
                     continue
@@ -395,12 +409,14 @@ def _retrieve_request(question: str, selected_jurisdiction: str, top_k: int):
                     if section.get("number") is not None
                     else []
                 )
+                hit["matched_question_ids"] = [section_id]
                 combined_hits.append(hit)
 
         retrieved_codes = [item["jurisdiction"] for item in per_jurisdiction if item["sources"]]
         missing_codes = [item["jurisdiction"] for item in per_jurisdiction if not item["sources"]]
         coverage.append({
             "question": section.get("number"),
+            "question_id": section_id,
             "title": section.get("title", ""),
             "jurisdictions_searched": jurisdictions,
             "jurisdictions_with_sources": retrieved_codes,
@@ -774,16 +790,18 @@ def chat(req: ChatRequest, request: Request):
                 f"sources found for {', '.join(item['jurisdictions_with_sources']) or 'none'}; "
                 f"no sources for {', '.join(item['jurisdictions_without_sources']) or 'none'}."
             )
-        for number in sorted(
-            {item.get("question") for item in retrieval_coverage if item.get("question") is not None}
-        ):
+        for item in retrieval_coverage:
+            question_id = item.get("question_id")
+            number = item.get("question")
+            display = f"Question {number}" if number is not None else "Question"
             labels = [
                 citation["label"]
                 for citation, hit in zip(citations, hits)
-                if number in (hit.get("matched_questions") or [])
+                if question_id in (hit.get("matched_question_ids") or [])
             ]
             coverage_lines.append(
-                f"Question {number} evidence labels: {', '.join(labels) if labels else 'none'}."
+                f"{display} [section {question_id}] evidence labels: "
+                f"{', '.join(labels) if labels else 'none'}."
             )
         coverage_lines.append(
             "Answer every numbered question independently and in its original order. "
