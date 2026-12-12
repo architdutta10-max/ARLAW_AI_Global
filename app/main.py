@@ -646,6 +646,67 @@ def _is_explicit_indian_article_370_question(question: str) -> bool:
     return bool(has_article and has_india)
 
 
+
+def _contextual_research_query(question: str, messages: list) -> str:
+    """Recover the original numbered research request for follow-up turns.
+
+    The conversational model still receives the original message history.
+    This helper ensures retrieval and web research also use the original
+    question set rather than searching only a short follow-up instruction.
+    """
+    current = str(question or "").strip()
+
+    continuation = re.search(
+        r"^\s*(?:(?:please|now)\s+)*(?:"
+        r"solve|answer|continue|finish|complete|do|explain|elaborate|"
+        r"summarize|summarise|give|fix|troubleshoot|resolve|correct|"
+        r"handle|address|"
+        r"remaining\b|the\s+rest\b"
+        r")",
+        current,
+        re.I,
+    )
+
+    if not continuation:
+        return current
+
+    numbered_pattern = re.compile(
+        r"^\s*(?:Q(?:uestion)?\s*)?\d{1,2}\s*[.):\-]\s+",
+        re.I | re.M,
+    )
+
+    # Search earlier user turns, newest first. Prefer a numbered question set.
+    for item in reversed(list(messages or [])[:-1]):
+        if not isinstance(item, dict) or item.get("role") != "user":
+            continue
+
+        previous = str(item.get("content") or "").strip()
+        if not previous:
+            continue
+
+        if len(numbered_pattern.findall(previous)) >= 2:
+            return previous
+
+    # Fallback: recover a substantial earlier research prompt.
+    for item in reversed(list(messages or [])[:-1]):
+        if not isinstance(item, dict) or item.get("role") != "user":
+            continue
+
+        previous = str(item.get("content") or "").strip()
+        if (
+            len(previous) >= 250
+            and re.search(
+                r"\b(legal|law|article|section|constitution|contract|"
+                r"judgment|court|statute|jurisdiction|economics)\b",
+                previous,
+                re.I,
+            )
+        ):
+            return previous
+
+    return current
+
+
 @app.post("/api/chat")
 def chat(req: ChatRequest, request: Request):
     _rate_limit(request, "chat", CHAT_RATE_LIMIT)
@@ -677,7 +738,10 @@ def chat(req: ChatRequest, request: Request):
             "needs_clarification": True,
             "clarification": clarification,
         }
+    research_question = _contextual_research_query(question, messages)
     scope = assess_scope(question, messages)
+    if not scope.get('in_scope') and research_question != question:
+        scope = assess_scope(research_question, messages)
     if not scope["in_scope"]:
         return {
             "answer": SCOPE_REFUSAL, "citations": [], "model_connected": None,
@@ -688,15 +752,15 @@ def chat(req: ChatRequest, request: Request):
             "needs_clarification": False, "clarification": None,
         }
     if req.use_knowledge:
-        hits, retrieval_coverage, task = _retrieve_request(question, req.jurisdiction, TOP_K)
+        hits, retrieval_coverage, task = _retrieve_request(research_question, req.jurisdiction, TOP_K)
     else:
-        hits, retrieval_coverage, task = [], [], classify_task(question)
+        hits, retrieval_coverage, task = [], [], classify_task(research_question)
     # One shared external research packet is assembled before provider selection.
     # Every configured conversational model receives this same packet via generate().
     web_results = []
     web_error = None
     try:
-        web_results = search_web(question, req.jurisdiction)
+        web_results = search_web(research_question, req.jurisdiction)
     except Exception as exc:
         # Never turn a failed search into invented evidence. Preserve the failure status.
         web_error = type(exc).__name__
@@ -819,7 +883,31 @@ def chat(req: ChatRequest, request: Request):
     # Preserve the aggregate per-section routing decision through the model
     # gateway; reclassifying the full multi-question prompt can select the wrong specialist.
     context_text = f"ARLAW_ROUTED_TASK={task}\n" + context_text
-    answer, error, model_info = generate(messages, context_text, [c["label"] for c in citations])
+    # Retrieval and generation must use the same original research request.
+    # Keep the earlier conversation so the model can distinguish completed
+    # answers from questions that still need an answer.
+    generation_messages = list(messages)
+    if research_question != question:
+        generation_messages[-1] = {
+            **generation_messages[-1],
+            "content": (
+                "FOLLOW-UP TO THE ORIGINAL RESEARCH REQUEST. "
+                "Use the complete original request below and the retrieved "
+                "source packet. Answer only questions that were not already "
+                "fully answered in the preceding assistant response. Preserve "
+                "the original question numbering. Do not repeat completed "
+                "answers. If a remaining question lacks supporting evidence, "
+                "identify that gap explicitly rather than guessing.\n\n"
+                "ORIGINAL RESEARCH REQUEST:\n"
+                + research_question
+                + "\n\nFOLLOW-UP INSTRUCTION:\n"
+                + question
+            ),
+        }
+
+    answer, error, model_info = generate(
+        generation_messages, context_text, [c["label"] for c in citations]
+    )
     if error:
         answer = "ARLAW could not connect to any configured AI provider.\n\n" + error
     quality_warning = model_info.get("quality_warning")
