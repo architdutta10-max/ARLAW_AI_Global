@@ -1,4 +1,4 @@
-# ARLAW AI Global ? Follow-up Reliability Update
+# ARLAW AI Global - Follow-up Reliability Update
 
 ## v4.0.2 Follow-up Reliability Patch
 

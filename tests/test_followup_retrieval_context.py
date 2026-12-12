@@ -1,4 +1,4 @@
-﻿from app.main import _contextual_research_query
+from app.main import _contextual_research_query
 
 def test_remaining_questions_recovers_original_numbered_prompt():
     original = """
@@ -67,4 +67,3 @@ def test_single_question_follow_up_can_recover_substantial_research_prompt():
     assert _contextual_research_query(
         messages[-1]["content"], messages
     ).strip() == original.strip()
-
