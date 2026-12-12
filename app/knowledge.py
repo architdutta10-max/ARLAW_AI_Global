@@ -313,7 +313,7 @@ def search(query, top_k=6, jurisdiction="GLOBAL", task=None):
     allowed_categories = (
         {"law", "general"} if legal_task
         else {"economy", "general"}
-        if task in {"finance_tax", "accounting", "ca_tax"}
+        if task in {"economics", "finance_tax", "accounting", "ca_tax"}
         else {"law", "economy", "general"}
     )
 
@@ -463,8 +463,12 @@ def search(query, top_k=6, jurisdiction="GLOBAL", task=None):
                 h["id"], h["chunk_no"], h["content"],
                 matched_heading_start, matched_heading_number,
             )
+        authority_weight = 0.10 if legal_task else 0.02
         h["ranking_score"] = round(
-            h["relevance"] + h["authority_priority"] * 0.10 + provision_bonus, 4
+            h["relevance"]
+            + h["authority_priority"] * authority_weight
+            + provision_bonus,
+            4,
         )
 
         previous = best_by_source.get(h["id"])
