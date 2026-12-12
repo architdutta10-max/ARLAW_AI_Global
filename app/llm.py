@@ -125,6 +125,9 @@ def classify_task(text: str) -> str:
         "additional satisfaction",
         "marginal utility",
         "ceteris paribus",
+        "other things remaining equal",
+        "other things being equal",
+        "all else equal",
         "law of variable proportions",
         "marginal product",
         "total product",
@@ -223,6 +226,10 @@ def classify_task(text: str) -> str:
         "regulations",
         "regulatory",
         "competition law",
+        "labour code",
+        "labor code",
+        "labour legislation",
+        "labor legislation",
     )
 
     # "Act as ..." is an ordinary instruction, not a statutory citation.
@@ -231,6 +238,18 @@ def classify_task(text: str) -> str:
         r"\\bact\\s+as\\b",
         " ",
         legal_intent_text,
+        flags=re.IGNORECASE,
+    )
+
+    # In introductory economics, "legal maximum price" and "legal minimum
+    # wage" describe price controls, not a request for legal research.
+    # Remove only these tightly-scoped phrases; genuine statutory references
+    # (e.g. "minimum wage under the Labour Code") remain legal.
+    legal_reference_text = re.sub(
+        r"\blegal\s+(?=(?:maximum\s+price|price\s+ceiling|"
+        r"minimum\s+wage|wage\s+floor)\b)",
+        " ",
+        legal_reference_text,
         flags=re.IGNORECASE,
     )
 
