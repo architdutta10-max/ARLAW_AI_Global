@@ -1,21 +1,23 @@
-﻿<!-- ARLAW-4.0.0-RELEASE-SECTION -->
+﻿<!-- ARLAW-4.0.2-RELEASE-SECTION -->
 
-# ARLAW AI Global - Version 4.0.0
+# ARLAW AI Global - Version 4.0.2
 
-<!-- ARLAW-FINAL-VERIFICATION-2026-12-11 -->
-## Current verification status — 11 December 2026
+## Release verification — 12 December 2026
 
-The current v4.0.0 codebase completed the following local automated checks:
+The v4.0.2 knowledge and evidence-routing update includes:
 
-- **400 automated tests passed** in the project's Python 3.11 environment.
-- Python source compilation completed successfully using compileall.
-- The test suite was collected successfully.
+- Unique internal section identifiers for multi-section research requests.
+- Evidence association and citation coverage based on section identifiers rather than repeated visible question numbers.
+- Improved economics routing for legal maximum price, price ceilings, minimum wages and wage floors.
+- Preservation of legal routing for explicit statutory and Labour Code questions.
+- Regression tests for repeated question numbering and economics/legal routing.
 
-These results describe the local test run. They do not independently establish legal accuracy, completeness of jurisdictional coverage, security, or successful production deployment.
+Local verification on Python 3.11:
+- **446 automated tests passed.**
+- Python application and test compilation passed.
+- Git whitespace validation passed.
 
-ARLAW AI Global is designed for jurisdiction-aware legal, economic, judicial, governance and public-policy research. Its retrieval and evidence safeguards are intended to reduce unsupported answers; they do not guarantee that every answer is correct.
-
-Legal research outputs should be checked against current authoritative primary sources and, where appropriate, qualified professional review.
+These results establish automated test coverage, not legal accuracy, source completeness, security or production deployment. Important legal propositions must be checked against current authoritative primary sources.
 
 ---
 
@@ -561,4 +563,5 @@ Deduplicated evidence retains question-coverage metadata.
 
 Validation: 404 project tests passed using
 `pytest -q tests --import-mode=importlib`.
+
 
