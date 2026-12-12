@@ -73,6 +73,50 @@ def test_generate_includes_task_and_citation_metadata(monkeypatch):
     assert meta["citation_validation"]["valid"] == ["S1"]
 
 
+def test_generate_repairs_unavailable_citation_labels(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    calls = []
+
+    def fake_provider(payload):
+        calls.append(payload)
+        if len(calls) == 1:
+            return "The rule is described here [S9].", "test-model"
+        return "The rule is described here [S1].", "test-model"
+
+    monkeypatch.setattr(llm, "PROVIDERS", {"groq": fake_provider})
+    answer, error, meta = llm.generate(
+        [{"role": "user", "content": "Explain a legal rule"}],
+        "[S1] Official excerpt", ["S1"],
+    )
+
+    assert error is None
+    assert answer.endswith("[S1].")
+    assert meta["citation_repair_attempted"] is True
+    assert meta["citation_repaired"] is True
+    assert meta["citation_validation"]["invalid"] == []
+    assert len(calls) == 2
+
+
+def test_generate_marks_unrepaired_citation_labels_unverified(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    monkeypatch.setattr(
+        llm, "PROVIDERS",
+        {"groq": lambda payload: ("The rule is described here [S9].", "test-model")},
+    )
+    answer, error, meta = llm.generate(
+        [{"role": "user", "content": "Explain a legal rule"}],
+        "[S1] Official excerpt", ["S1"],
+    )
+
+    assert error is None
+    assert "〔UNVERIFIED CITATION S9〕" in answer
+    assert meta["citation_validation"]["invalid"] == []
+    assert meta["citation_validation"]["invalid_labels_marked_unverified"] == ["S9"]
+    assert "marked in the answer" in meta["quality_warning"]
+
+
 def test_peer_review_uses_other_configured_provider(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")

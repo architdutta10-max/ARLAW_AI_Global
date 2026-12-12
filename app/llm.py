@@ -973,7 +973,46 @@ def generate(messages, context="", source_labels=None):
             pass
 
     reviewers = []
-    citation_check = validate_citations(answer, source_labels or [])
+    available_labels = source_labels or []
+    citation_check = validate_citations(answer, available_labels)
+    citation_repaired = False
+    invalid_before_repair = []
+    if citation_check["invalid"]:
+        invalid_before_repair = list(citation_check["invalid"])
+        citation_payload = list(payload)
+        citation_payload.insert(1, {"role": "system", "content": (
+            "CITATION REPAIR REQUIRED: Rewrite the draft without citing any source label "
+            "that is absent from the retrieved source packet. Available labels are: "
+            + (", ".join(available_labels) or "none")
+            + ". Do not invent, renumber or substitute citations. If the packet does not "
+            "support a statement, identify it as unverified instead of guessing. Preserve "
+            "the useful supported content and answer structure.")})
+        try:
+            repaired_citations = _generate_complete(primary["provider"], citation_payload)
+            repaired_check = validate_citations(repaired_citations["answer"], available_labels)
+            if (not repaired_check["invalid"]
+                    and len(repaired_citations["answer"]) >= min(40, len(answer) * 0.4)):
+                primary = repaired_citations
+                answer = primary["answer"]
+                citation_check = repaired_check
+                citation_repaired = True
+            else:
+                answer = repaired_citations["answer"]
+                citation_check = repaired_check
+        except (requests.RequestException, RuntimeError, KeyError, IndexError, TypeError, ValueError):
+            pass
+
+        # Never present a fabricated retrieval label as if it resolved to a real
+        # citation. Keep the claim visible, but mark the bad label explicitly.
+        if citation_check["invalid"]:
+            for label in citation_check["invalid"]:
+                answer = re.sub(
+                    rf"\[{re.escape(label)}\]|\*\*{re.escape(label)}\*\*",
+                    f"〔UNVERIFIED CITATION {label}〕",
+                    answer,
+                )
+            citation_check = validate_citations(answer, available_labels)
+            citation_check["invalid_labels_marked_unverified"] = invalid_before_repair
     meta = {"provider": primary["provider"], "model": primary["model"],
             "fallback_used": bool(failures), "task": task,
             "review_enabled": False, "reviewers": reviewers,
@@ -985,6 +1024,8 @@ def generate(messages, context="", source_labels=None):
                 "note": "These safeguards reduce unsupported claims but do not certify legal accuracy or independently verify source support."
             },
             "citation_validation": citation_check,
+            "citation_repair_attempted": bool(invalid_before_repair),
+            "citation_repaired": citation_repaired,
             "quality": quality, "repetition_repair_attempted": bool(quality["is_repetitive"] or repaired),
             "repetition_repaired": repaired,
             "continuations": primary.get("continuations", 0),
@@ -994,6 +1035,8 @@ def generate(messages, context="", source_labels=None):
         warnings.append("This response may contain repeated sections.")
     if citation_check.get("invalid"):
         warnings.append("The response contains citation labels that were not supplied by retrieval.")
+    if citation_check.get("invalid_labels_marked_unverified"):
+        warnings.append("One or more invented citation labels remain unverified and were marked in the answer.")
     if _high_risk_legal_number_warning(answer, task):
         warnings.append("Verify exact legal figures against the current official primary source; citation labels alone do not verify them.")
     # Citation coverage remains machine-readable in citation_validation. It is a
