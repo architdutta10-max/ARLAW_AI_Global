@@ -1,3 +1,26 @@
+# ARLAW AI Global ? Follow-up Reliability Update
+
+## v4.0.2 Follow-up Reliability Patch
+
+This maintenance update improves multi-question research follow-ups.
+
+### Improvements
+- Reuses the original research request when processing continuation instructions.
+- Aligns follow-up retrieval and model generation with the original question set.
+- Instructs the model to preserve question numbering and avoid repeating completed answers.
+- Requires unsupported remaining questions to be identified rather than answered by guesswork.
+- Preserves the existing jurisdiction-aware retrieval and source-evidence workflow.
+
+### Verification
+- Project test suite: 450 tests passed.
+- Application Python compilation: passed.
+- Git whitespace validation: passed.
+
+### Important limitations
+Citation-label validation does not independently establish semantic claim support, source authenticity, current legal validity, or legal correctness. Official primary sources should be checked before relying on legal conclusions.
+
+---
+
 ﻿<!-- ARLAW-4.0.2-RELEASE-SECTION -->
 
 # ARLAW AI Global - Version 4.0.2
