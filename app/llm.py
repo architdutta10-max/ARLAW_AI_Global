@@ -639,7 +639,15 @@ def _gemini(payload):
     if not key:
         raise RuntimeError("GEMINI_API_KEY is not configured")
 
-    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+    fallback_models = [
+        item.strip()
+        for item in os.getenv(
+            "GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite,gemini-3.8-flash"
+        ).split(",")
+        if item.strip()
+    ]
+    models = list(dict.fromkeys([model, *fallback_models]))
     # Gemini can need a longer response window than Groq. Keep connection
     # establishment bounded separately from response generation, and allow
     # deployment-specific tuning without changing the code.
@@ -677,28 +685,56 @@ def _gemini(payload):
             "parts": [{"text": "\n\n".join(system_parts)}]
         }
 
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        + model
-        + ":generateContent"
-    )
     headers = {
         "x-goog-api-key": key,
         "Content-Type": "application/json",
     }
-    response = requests.post(url, headers=headers, json=request_json, timeout=timeout)
-    if response.status_code in (429, 503):
-        status = response.status_code
-        delay = _retry_delay(response, default=2.0 if status == 503 else 10.0)
-        retry_env = (
-            "ARLAW_GEMINI_503_RETRY_MAX_SECONDS"
-            if status == 503
-            else "ARLAW_GEMINI_429_RETRY_MAX_SECONDS"
+    response = None
+    selected_model = model
+    for candidate_model in models:
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            + candidate_model
+            + ":generateContent"
         )
-        max_retry = max(0.0, min(10.0, float(os.getenv(retry_env, "5"))))
-        if delay <= max_retry:
-            time.sleep(delay)
-            response = requests.post(url, headers=headers, json=request_json, timeout=timeout)
+        for attempt in range(2):
+            response = requests.post(
+                url, headers=headers, json=request_json, timeout=timeout
+            )
+            status = response.status_code
+            if status == 404:
+                break
+            if status not in (429, 500, 503):
+                break
+
+            delay = _retry_delay(
+                response, default=2.0 if status in (500, 503) else 10.0
+            )
+            retry_env = (
+                "ARLAW_GEMINI_503_RETRY_MAX_SECONDS"
+                if status in (500, 503)
+                else "ARLAW_GEMINI_429_RETRY_MAX_SECONDS"
+            )
+            max_retry = max(0.0, min(10.0, float(os.getenv(retry_env, "5"))))
+            if attempt == 0 and delay <= max_retry:
+                time.sleep(delay)
+                continue
+
+            # A model-specific capacity/quota failure should not prevent trying
+            # the next configured Gemini model before moving to another provider.
+            if candidate_model != models[-1]:
+                break
+            response.raise_for_status()
+
+        if response is not None and response.ok:
+            selected_model = candidate_model
+            break
+        if response is not None and response.status_code in (404, 429, 500, 503):
+            if candidate_model != models[-1]:
+                continue
+
+    if response is None:
+        raise RuntimeError("Gemini returned no response")
     response.raise_for_status()
     data = response.json()
 
@@ -724,7 +760,7 @@ def _gemini(payload):
     else:
         finish_reason = "stop"
 
-    return answer, model, finish_reason
+    return answer, selected_model, finish_reason
 
 
 PROVIDERS: dict[str, Callable] = {

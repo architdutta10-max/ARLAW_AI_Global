@@ -1,5 +1,12 @@
 # ARLAW AI Global — Global Research and Answer Completeness Update
 
+## v4.0.6 Gemini model failover
+
+- Retries short Gemini 429/500/503 overload windows, then tries configured alternate Gemini models before moving to the next provider.
+- Configures `gemini-3.1-flash-lite` and `gemini-3.8-flash` as secondary Gemini models on Render.
+- Updates the backend release version to 4.0.6.
+- Provider failover is best-effort: exhausted project quota or an outage affecting every configured model still requires provider capacity or another working provider.
+
 ## v4.0.5 Article 370 correction guard
 
 - Detects C.O. 273 mislabeled as the Constitution (Application to Jammu and Kashmir) Order, which is C.O. 272.

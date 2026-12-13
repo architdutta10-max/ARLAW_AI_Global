@@ -1,8 +1,8 @@
 {
     "name": "ARLAW AI Global",
-    "version": "4.0.5",
-    "release": "Article 370 instrument and sovereignty answer guards",
-    "release_scope": "Detects the C.O. 273 title misattribution and answers that reverse the Supreme Court's internal sovereignty holding, then retries using the supplied judgment. Retains prior global scope and answer-completeness improvements. Web results remain unverified evidence; no legal accuracy, source authenticity, currency, security audit or production certification is implied.",
+    "version": "4.0.6",
+    "release": "Provider resilience and Gemini model failover",
+    "release_scope": "Retries brief Gemini overloads, then attempts configured alternate Gemini models before falling through to the next provider. Retains earlier legal answer safeguards and global scope. Failover is best-effort and cannot overcome exhausted project-wide quota or a provider-wide outage. Web results remain unverified evidence; no legal accuracy, source authenticity, currency, security audit or production certification is implied.",
     "requires_maintenance": true,
     "production_certified": false,
     "legal_accuracy_certified": false,
