@@ -639,7 +639,7 @@ def _gemini(payload):
     if not key:
         raise RuntimeError("GEMINI_API_KEY is not configured")
 
-    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     # Gemini can need a longer response window than Groq. Keep connection
     # establishment bounded separately from response generation, and allow
     # deployment-specific tuning without changing the code.
