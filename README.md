@@ -1,5 +1,14 @@
 # ARLAW AI Global — Global Research and Answer Completeness Update
 
+## v4.0.4 Answer quality refinement
+
+- Detects when the model wrongly says a complete numbered question is truncated and retries with the full question in view.
+- Adds a targeted evidence-aware check to keep the 5 August C.O. 272 Application Order distinct from the 6 August C.O. 273 declaration.
+- Keeps the global law, economics, politics and international-affairs scope and the v4.0.3 parsing and completeness fixes.
+- Verification: 498 automated tests pass; application and test modules compile; `git diff --check` passes.
+
+The safeguards trigger a retry and flag a remaining known instrument conflation; they do not certify every answer as correct.
+
 ## v4.0.3 Global scope and completeness patch
 
 - Expands the intended subject scope to law, economics, politics, governance and international affairs worldwide.

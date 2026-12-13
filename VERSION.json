@@ -1,8 +1,8 @@
 {
     "name": "ARLAW AI Global",
-    "version": "4.0.3",
-    "release": "Broader global research scope and complete multi-question handling",
-    "release_scope": "Improves copied-list parsing, multi-question answer completeness, foundational legal education fallbacks, and scope coverage for politics and international affairs. Web results remain unverified evidence; no legal accuracy, source authenticity, currency, security audit or production certification is implied.",
+    "version": "4.0.4",
+    "release": "Answer quality repair and Article 370 instrument distinction",
+    "release_scope": "Detects numbered questions incorrectly described as incomplete and repairs common confusion between C.O. 272 and C.O. 273. Retains the v4.0.3 global research scope, completeness, and educational fallback improvements. Web results remain unverified evidence; no legal accuracy, source authenticity, currency, security audit or production certification is implied.",
     "requires_maintenance": true,
     "production_certified": false,
     "legal_accuracy_certified": false,

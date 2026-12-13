@@ -151,6 +151,27 @@ def test_question_coverage_uses_recovered_original_once():
     assert llm._numbered_question_sequence(llm._coverage_request_text(prompt)) == [1, 2]
 
 
+def test_numbered_answer_quality_detects_question_misread_as_truncated():
+    answer = (
+        "20. Does a Giffen good have an upward or downward demand curve?\n\n"
+        "The question appears incomplete. If referring to Giffen goods, demand is unusual."
+    )
+    assert llm._misinterpreted_question_numbers(answer) == [20]
+
+
+def test_article_370_instrument_confusion_guard():
+    question = "What did the 2019 Article 370 declaration provide?"
+    wrong = (
+        "The 2019 declaration (Constitution (Application to Jammu and Kashmir) Order, 2019) "
+        "provided that Article 370 would cease to operate."
+    )
+    correct = "C.O. 273 was the separate declaration under Article 370(3)."
+    correct_with_both = "C.O. 273 was the 6 August declaration; C.O. 272 was the 5 August Application Order."
+    assert llm._article370_instrument_confusion(question, wrong)
+    assert not llm._article370_instrument_confusion(question, correct)
+    assert not llm._article370_instrument_confusion(question, correct_with_both)
+
+
 def test_generate_retries_when_numbered_questions_are_omitted(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     monkeypatch.setenv("OLLAMA_ENABLED", "false")
@@ -174,7 +195,7 @@ Topic two
     assert llm._numbered_question_count(answer) == 3
     assert meta["question_coverage"] == {
         "requested": 3, "numbered_items_returned": 3,
-        "numbering_matches": True, "complete": True,
+        "numbering_matches": True, "misinterpreted_items": [], "complete": True,
     }
     assert meta["question_coverage_repaired"] is True
     assert len(calls) == 2
@@ -193,6 +214,57 @@ def test_generate_warns_if_numbered_question_omission_persists(monkeypatch):
     assert result == answer
     assert meta["question_coverage"]["complete"] is False
     assert "INCOMPLETE ANSWER" in meta["quality_warning"]
+
+
+def test_generate_retries_when_a_complete_question_is_misread_as_truncated(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    calls = []
+    request = "1. First question?\n2. Does a Giffen good have an upward-sloping demand curve?"
+
+    def fake_provider(payload):
+        calls.append(payload)
+        if len(calls) == 1:
+            return (
+                "1. First answer.\n\n2. Does a Giffen good have an upward-sloping demand curve?\n"
+                "The question appears incomplete. If referring to Giffen goods, demand is unusual.",
+                "test-model",
+            )
+        return "1. First answer.\n\n2. A Giffen good has an upward-sloping demand curve.", "test-model"
+
+    monkeypatch.setattr(llm, "PROVIDERS", {"groq": fake_provider})
+    answer, error, meta = llm.generate([{"role": "user", "content": request}])
+
+    assert error is None
+    assert "upward-sloping demand curve" in answer
+    assert meta["question_coverage"]["complete"] is True
+    assert meta["question_coverage_repaired"] is True
+    assert len(calls) == 2
+
+
+def test_generate_repairs_article_370_instrument_conflation(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    calls = []
+    request = "1. What did the 2019 Article 370 declaration provide?"
+
+    def fake_provider(payload):
+        calls.append(payload)
+        if len(calls) == 1:
+            return (
+                "1. The 2019 declaration (Constitution (Application to Jammu and Kashmir) Order, 2019) "
+                "made Article 370 inoperative.", "test-model",
+            )
+        return "1. C.O. 273 was the separate Presidential declaration under Article 370(3).", "test-model"
+
+    monkeypatch.setattr(llm, "PROVIDERS", {"groq": fake_provider})
+    answer, error, meta = llm.generate([{"role": "user", "content": request}])
+
+    assert error is None
+    assert "C.O. 273" in answer
+    assert meta["question_coverage"]["complete"] is True
+    assert meta["question_coverage_repaired"] is True
+    assert len(calls) == 2
 
 
 def test_generate_repairs_repeated_numbering(monkeypatch):
