@@ -533,7 +533,7 @@ def _parse_duration(raw):
 
 
 def _retry_delay(response):
-    """Extract provider-directed retry delay from headers or Groq's error body."""
+    """Extract provider-directed retry delay from headers or common error bodies."""
     headers = getattr(response, "headers", {}) or {}
     candidates = [headers.get("retry-after"), headers.get("x-ratelimit-reset-tokens"),
                   headers.get("x-ratelimit-reset-requests")]
@@ -545,6 +545,22 @@ def _retry_delay(response):
     match = re.search(r"try again in\s+((?:[0-9]*\.?[0-9]+\s*(?:ms|h|m|s)\s*)+)", body, re.I)
     if match:
         candidates.insert(0, match.group(1))
+    # Google's API commonly returns RetryInfo.retryDelay in structured JSON
+    # instead of an HTTP Retry-After header.
+    try:
+        pending = [response.json()]
+        while pending:
+            item = pending.pop()
+            if isinstance(item, dict):
+                for key, value in item.items():
+                    if str(key).lower() in {"retrydelay", "retry_delay"}:
+                        candidates.insert(0, value)
+                    elif isinstance(value, (dict, list)):
+                        pending.append(value)
+            elif isinstance(item, list):
+                pending.extend(item)
+    except Exception:
+        pass
     for value in candidates:
         if value is None:
             continue
@@ -666,15 +682,17 @@ def _gemini(payload):
         + model
         + ":generateContent"
     )
-    response = requests.post(
-        url,
-        headers={
-            "x-goog-api-key": key,
-            "Content-Type": "application/json",
-        },
-        json=request_json,
-        timeout=timeout,
-    )
+    headers = {
+        "x-goog-api-key": key,
+        "Content-Type": "application/json",
+    }
+    response = requests.post(url, headers=headers, json=request_json, timeout=timeout)
+    if response.status_code == 429:
+        delay = _retry_delay(response)
+        max_retry = max(0.0, min(10.0, float(os.getenv("ARLAW_GEMINI_429_RETRY_MAX_SECONDS", "5"))))
+        if delay <= max_retry:
+            time.sleep(delay)
+            response = requests.post(url, headers=headers, json=request_json, timeout=timeout)
     response.raise_for_status()
     data = response.json()
 
