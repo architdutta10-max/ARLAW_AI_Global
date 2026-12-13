@@ -1082,8 +1082,23 @@ def generate(messages, context="", source_labels=None):
             failures.append(_provider_failure_detail(name, exc))
     if primary is None:
         detail = "; ".join(failures) if failures else "no providers enabled"
+        # A 429 means the provider is reachable but has refused generation for
+        # quota/rate-limit reasons. Tell the user what can recover the request;
+        # describing this as a connection failure sends them to debug networking.
+        if failures and all("HTTP 429" in item for item in failures):
+            return None, (
+                "All configured AI providers are rate-limited (HTTP 429): "
+                + detail
+                + ". Please retry after a short wait. If this keeps happening, "
+                "the provider quota or billing limit may be exhausted; check the "
+                "Groq and Gemini project quotas or configure another available provider."
+            ), {
+                "provider": None, "model": None, "fallback_used": len(failures) > 1,
+                "task": task, "failure_kind": "provider_rate_limited",
+            }
         return None, "All configured AI providers failed or are unavailable: " + detail, {
-            "provider": None, "model": None, "fallback_used": bool(failures), "task": task}
+            "provider": None, "model": None, "fallback_used": bool(failures), "task": task,
+            "failure_kind": "provider_unavailable" if failures else "no_provider_configured"}
 
     answer = primary["answer"]
     if primary.get("incomplete"):

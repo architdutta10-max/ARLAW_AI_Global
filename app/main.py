@@ -934,7 +934,10 @@ def chat(req: ChatRequest, request: Request):
         generation_messages, context_text, [c["label"] for c in citations]
     )
     if error:
-        answer = "ARLAW could not connect to any configured AI provider.\n\n" + error
+        if model_info.get("failure_kind") == "provider_rate_limited":
+            answer = "ARLAW's AI providers are temporarily rate-limited.\n\n" + error
+        else:
+            answer = "ARLAW could not connect to any configured AI provider.\n\n" + error
     quality_warning = model_info.get("quality_warning")
     if no_legal_source and not error:
         quality_warning = ("No jurisdiction-matched source was retrieved; this is general, unverified information. "
