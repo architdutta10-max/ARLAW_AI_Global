@@ -1,5 +1,14 @@
 # ARLAW AI Global — Global Research and Answer Completeness Update
 
+## v4.0.5 Article 370 correction guard
+
+- Detects C.O. 273 mislabeled as the Constitution (Application to Jammu and Kashmir) Order, which is C.O. 272.
+- Detects answers claiming the Supreme Court held that Jammu and Kashmir retained internal sovereignty, then retries against the supplied judgment.
+- Adds regression cases using the exact title error and sovereignty reversal from the latest answer sample.
+- Verification: 501 automated tests pass; application and test modules compile; `git diff --check` passes.
+
+These checks trigger a correction attempt; they do not independently certify legal claims.
+
 ## v4.0.4 Answer quality refinement
 
 - Detects when the model wrongly says a complete numbered question is truncated and retries with the full question in view.

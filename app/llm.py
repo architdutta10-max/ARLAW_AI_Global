@@ -855,7 +855,35 @@ def _article370_instrument_confusion(question: str, answer: str) -> bool:
         r"C\.?\s*O\.?\s*273.{0,45}constitution\s*\(\s*application\s+to\s+jammu\s+and\s+kashmir\s*\)\s*order",
         text, re.I | re.S,
     )
-    return bool(wrong_declaration_title or wrong_272_role or wrong_273_title)
+    wrong_273_order_title = re.search(
+        r"(?:constitution\s*\(\s*application\s+to\s+jammu\s+and\s+kashmir\s*\)\s*order"
+        r".{0,40}(?:order\s*)?no\.?\s*273\b|"
+        r"(?:order\s*)?no\.?\s*273\b.{0,80}constitution\s*\(\s*application\s+to\s+jammu\s+and\s+kashmir\s*\)\s*order)",
+        text, re.I | re.S,
+    )
+    return bool(wrong_declaration_title or wrong_272_role or wrong_273_title or wrong_273_order_title)
+
+
+def _article370_sovereignty_contradiction(question: str, answer: str) -> bool:
+    """Flag a positive claim that contradicts the Supreme Court's sovereignty holding."""
+    if not re.search(r"article\s*370|jammu\s+and\s+kashmir", question or "", re.I):
+        return False
+    if not re.search(r"sovereignty", question or "", re.I):
+        return False
+    for sentence in re.split(r"(?<=[.!?])\s+", str(answer or "")):
+        positive_holding = re.search(
+            r"\b(?:court\s+)?(?:held|found|ruled|concluded)\b.{0,130}\b"
+            r"(?:retained|retains|maintained|continues?\s+to\s+have)\b.{0,70}\bsovereignty\b",
+            sentence, re.I,
+        )
+        denial = re.search(
+            r"\b(?:did\s+not|does\s+not|never|no)\b.{0,50}\b"
+            r"(?:retain|retained|have|possess|element)\b",
+            sentence, re.I,
+        )
+        if positive_holding and not denial:
+            return True
+    return False
 
 
 def _cited_labels(text: str) -> list[str]:
@@ -1020,20 +1048,29 @@ def generate(messages, context="", source_labels=None):
         context_text = context_text[:routed_task.start()] + context_text[routed_task.end():]
     task = requested_task if requested_task in SPECIALISTS else classify_task(question)
     payload = _messages(messages, context_text, task)
-    article370_2019_request = bool(
+    article370_scope_question = bool(
         re.search(r"article\s*370|jammu\s+and\s+kashmir", question, re.I)
+    )
+    article370_2019_request = bool(
+        article370_scope_question
         and re.search(r"2019|C\.?\s*O\.?\s*27[23]|August\s+6", question, re.I)
     )
-    if article370_2019_request:
+    article370_sovereignty_question = bool(
+        article370_scope_question and re.search(r"sovereignty", question, re.I)
+    )
+    if article370_2019_request or article370_sovereignty_question:
         payload.insert(1, {"role": "system", "content": (
-            "ARTICLE 370 INSTRUMENT ACCURACY CHECK: Keep the two 2019 instruments distinct. "
-            "The Supreme Court judgment identifies C.O. 272, issued 5 August 2019 under Article "
-            "370(1)(d), as the Constitution (Application to Jammu and Kashmir) Order. C.O. 273 is "
-            "the separate Presidential declaration under Article 370(3), issued 6 August 2019. "
-            "Do not give C.O. 272 the date, title or legal role of C.O. 273, or vice versa. "
-            "If asked which clause historically provided the declaration power, identify original "
-            "Article 370(3) and distinguish its historical text from post-2019 operation. "
-            "Use only the supplied evidence for further details and cite the relevant excerpt."
+            "ARTICLE 370 ACCURACY CHECK: Keep the two 2019 instruments distinct. The Supreme "
+            "Court judgment identifies C.O. 272, issued 5 August 2019 under Article 370(1)(d), "
+            "as the Constitution (Application to Jammu and Kashmir) Order. C.O. 273 is the "
+            "separate Presidential declaration under Article 370(3), issued 6 August 2019; it "
+            "is not titled the Constitution (Application to Jammu and Kashmir) Order. Do not "
+            "swap either instrument's number, date, title or legal role. If asked which clause "
+            "historically provided the declaration power, identify original Article 370(3) and "
+            "distinguish its historical text from post-2019 operation. The Supreme Court held "
+            "that Jammu and Kashmir retained no element of internal sovereignty after accession; "
+            "do not say it retained limited internal sovereignty. Use and cite the supplied "
+            "judgment for these propositions."
         )})
     failures, primary = [], None
     order = provider_order(task)
@@ -1082,6 +1119,7 @@ def generate(messages, context="", source_labels=None):
     answered_question_sequence = _numbered_question_sequence(answer)
     misinterpreted_items = _misinterpreted_question_numbers(answer)
     article370_instrument_issue = _article370_instrument_confusion(question, answer)
+    article370_sovereignty_issue = _article370_sovereignty_contradiction(question, answer)
     requested_question_count = len(requested_question_sequence)
     answered_question_count = len(answered_question_sequence)
     question_coverage = {
@@ -1093,11 +1131,12 @@ def generate(messages, context="", source_labels=None):
             (requested_question_count < 2 or answered_question_sequence == requested_question_sequence)
             and not misinterpreted_items
             and not article370_instrument_issue
+            and not article370_sovereignty_issue
         ),
     }
     question_coverage_repaired = False
     needs_question_repair = requested_question_count >= 2 and not question_coverage["complete"]
-    needs_article370_repair = article370_instrument_issue
+    needs_article370_repair = article370_instrument_issue or article370_sovereignty_issue
     if needs_question_repair or needs_article370_repair:
         question_payload = list(payload)
         coverage_issue = (
@@ -1113,12 +1152,18 @@ def generate(messages, context="", source_labels=None):
         instrument_issue = (
             "The draft conflates the 5 August C.O. 272 Application Order with the 6 August C.O. 273 "
             "declaration. Correct the instrument, date, title and legal role using the supplied Supreme Court judgment. "
-            if needs_article370_repair else ""
+            if article370_instrument_issue else ""
+        )
+        sovereignty_issue = (
+            "The draft contradicts the Supreme Court's holding on internal sovereignty. Correct it: the Court held "
+            "that Jammu and Kashmir retained no element of internal sovereignty after accession. Cite the supplied "
+            "judgment. "
+            if article370_sovereignty_issue else ""
         )
         question_payload.insert(1, {"role": "system", "content": (
             "ANSWER QUALITY REPAIR REQUIRED. Rewrite the response to answer each requested question directly. "
             "Preserve every section and its original numbering; do not omit or misread an item. "
-            + coverage_issue + misread_issue + instrument_issue
+            + coverage_issue + misread_issue + instrument_issue + sovereignty_issue
             + "If an item cannot be established from the supplied evidence, say so under that item's number."
         )})
         try:
@@ -1129,9 +1174,13 @@ def generate(messages, context="", source_labels=None):
             completed_article370_issue = _article370_instrument_confusion(
                 question, completed_result["answer"]
             )
+            completed_sovereignty_issue = _article370_sovereignty_contradiction(
+                question, completed_result["answer"]
+            )
             if (completed_sequence == requested_question_sequence
                     and not completed_misread
                     and not completed_article370_issue
+                    and not completed_sovereignty_issue
                     and len(completed_result["answer"]) >= min(40, len(answer) * 0.4)):
                 primary = completed_result
                 answer = primary["answer"]
@@ -1140,6 +1189,7 @@ def generate(messages, context="", source_labels=None):
                 answered_question_count = completed_count
                 misinterpreted_items = completed_misread
                 article370_instrument_issue = completed_article370_issue
+                article370_sovereignty_issue = completed_sovereignty_issue
                 question_coverage_repaired = True
         except (requests.RequestException, RuntimeError, KeyError, IndexError, TypeError, ValueError):
             pass
@@ -1152,6 +1202,7 @@ def generate(messages, context="", source_labels=None):
                 (requested_question_count < 2 or answered_question_sequence == requested_question_sequence)
                 and not misinterpreted_items
                 and not article370_instrument_issue
+                and not article370_sovereignty_issue
             ),
         }
 
@@ -1200,6 +1251,7 @@ def generate(messages, context="", source_labels=None):
     answered_question_sequence = _numbered_question_sequence(answer)
     misinterpreted_items = _misinterpreted_question_numbers(answer)
     article370_instrument_issue = _article370_instrument_confusion(question, answer)
+    article370_sovereignty_issue = _article370_sovereignty_contradiction(question, answer)
     question_coverage.update({
         "numbered_items_returned": len(answered_question_sequence),
         "numbering_matches": answered_question_sequence == requested_question_sequence,
@@ -1208,6 +1260,7 @@ def generate(messages, context="", source_labels=None):
             (requested_question_count < 2 or answered_question_sequence == requested_question_sequence)
             and not misinterpreted_items
             and not article370_instrument_issue
+            and not article370_sovereignty_issue
         ),
     })
 
@@ -1249,10 +1302,10 @@ def generate(messages, context="", source_labels=None):
                 f"but response numbering is {answered_question_sequence}. Check for omitted, repeated, "
                 "or out-of-order items before relying on this response."
             )
-    if article370_instrument_issue:
+    if article370_instrument_issue or article370_sovereignty_issue:
         warnings.append(
-            "ARTICLE 370 INSTRUMENT CHECK: the answer may conflate C.O. 272 and C.O. 273. "
-            "Verify the dates, titles and legal roles against the Supreme Court judgment."
+            "ARTICLE 370 ACCURACY CHECK: a known instrument attribution or internal-sovereignty "
+            "conflict remains after retry. Verify it against the Supreme Court judgment."
         )
     if _high_risk_legal_number_warning(answer, task):
         warnings.append("Verify exact legal figures against the current official primary source; citation labels alone do not verify them.")

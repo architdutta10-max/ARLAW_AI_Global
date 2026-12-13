@@ -26,7 +26,7 @@ from .legal_governance import init_governance_db, coverage_report, jurisdiction_
 from .scope import assess_scope, SCOPE_REFUSAL
 from .web_research import search_web, web_research_status
 
-VERSION = "4.0.4"
+VERSION = "4.0.5"
 MAX_UPLOAD_BYTES = int(os.getenv("ARLAW_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
 MAX_PDF_PAGES = int(os.getenv("ARLAW_MAX_PDF_PAGES", "300"))
 CHAT_RATE_LIMIT = int(os.getenv("ARLAW_CHAT_RATE_LIMIT", "20"))

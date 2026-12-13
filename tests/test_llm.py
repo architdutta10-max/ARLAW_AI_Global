@@ -167,9 +167,27 @@ def test_article_370_instrument_confusion_guard():
     )
     correct = "C.O. 273 was the separate declaration under Article 370(3)."
     correct_with_both = "C.O. 273 was the 6 August declaration; C.O. 272 was the 5 August Application Order."
+    pasted_wrong_title = (
+        "The declaration is Constitution (Application to Jammu and Kashmir) Order, 2019 - Order No. 273."
+    )
     assert llm._article370_instrument_confusion(question, wrong)
+    assert llm._article370_instrument_confusion(
+        "What was the number of the separate Presidential declaration issued on 6 August 2019 under Article 370(3)?",
+        pasted_wrong_title,
+    )
     assert not llm._article370_instrument_confusion(question, correct)
     assert not llm._article370_instrument_confusion(question, correct_with_both)
+
+
+def test_article_370_sovereignty_guard_detects_wrong_holding():
+    question = "Did the Supreme Court hold Jammu and Kashmir retained internal sovereignty after accession?"
+    wrong = (
+        "The Court held that Jammu and Kashmir retained limited internal sovereignty after accession; "
+        "it was not fully merged with the Indian Union. [S3]"
+    )
+    correct = "No. The Court held that Jammu and Kashmir retained no element of internal sovereignty. [S3]"
+    assert llm._article370_sovereignty_contradiction(question, wrong)
+    assert not llm._article370_sovereignty_contradiction(question, correct)
 
 
 def test_generate_retries_when_numbered_questions_are_omitted(monkeypatch):
@@ -262,6 +280,64 @@ def test_generate_repairs_article_370_instrument_conflation(monkeypatch):
 
     assert error is None
     assert "C.O. 273" in answer
+    assert meta["question_coverage"]["complete"] is True
+    assert meta["question_coverage_repaired"] is True
+    assert len(calls) == 2
+
+
+def test_generate_repairs_article_370_declaration_title_from_reported_output(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    calls = []
+    request = (
+        "1. What was the number of the separate Presidential declaration issued on 6 August 2019 "
+        "under Article 370(3)?"
+    )
+
+    def fake_provider(payload):
+        calls.append(payload)
+        if len(calls) == 1:
+            return (
+                "1. The declaration is Constitution (Application to Jammu and Kashmir) Order, 2019 - Order No. 273.",
+                "test-model",
+            )
+        return "1. The separate Presidential declaration was C.O. 273 under Article 370(3).", "test-model"
+
+    monkeypatch.setattr(llm, "PROVIDERS", {"groq": fake_provider})
+    answer, error, meta = llm.generate([{"role": "user", "content": request}])
+
+    assert error is None
+    assert "separate Presidential declaration was C.O. 273" in answer
+    assert meta["question_coverage"]["complete"] is True
+    assert meta["question_coverage_repaired"] is True
+    assert len(calls) == 2
+
+
+def test_generate_repairs_article_370_internal_sovereignty_reversal(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    calls = []
+    request = "1. Did the Supreme Court hold that Jammu and Kashmir retained internal sovereignty after accession?"
+
+    def fake_provider(payload):
+        calls.append(payload)
+        if len(calls) == 1:
+            return (
+                "1. The Court held that Jammu and Kashmir retained limited internal sovereignty after accession. [S3]",
+                "test-model",
+            )
+        return (
+            "1. No. The Court held that Jammu and Kashmir retained no element of internal sovereignty after accession. [S3]",
+            "test-model",
+        )
+
+    monkeypatch.setattr(llm, "PROVIDERS", {"groq": fake_provider})
+    answer, error, meta = llm.generate(
+        [{"role": "user", "content": request}], source_labels=["S3"]
+    )
+
+    assert error is None
+    assert "retained no element of internal sovereignty" in answer
     assert meta["question_coverage"]["complete"] is True
     assert meta["question_coverage_repaired"] is True
     assert len(calls) == 2
