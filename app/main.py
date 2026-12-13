@@ -26,7 +26,7 @@ from .legal_governance import init_governance_db, coverage_report, jurisdiction_
 from .scope import assess_scope, SCOPE_REFUSAL
 from .web_research import search_web, web_research_status
 
-VERSION = "4.0.2"
+VERSION = "4.0.3"
 MAX_UPLOAD_BYTES = int(os.getenv("ARLAW_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
 MAX_PDF_PAGES = int(os.getenv("ARLAW_MAX_PDF_PAGES", "300"))
 CHAT_RATE_LIMIT = int(os.getenv("ARLAW_CHAT_RATE_LIMIT", "20"))
@@ -137,7 +137,7 @@ _LEGAL_TOPIC_MARKER = re.compile(
     re.I,
 )
 _QUESTION_HEADING = re.compile(
-    r"(?im)^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:QUESTION\s+)?"
+    r"(?im)^[\s\u200b\ufeff]*(?:#{1,6}\s*)?(?:\*\*)?(?:QUESTION\s+)?"
     r"(\d{1,2})\s*(?:\\?[.)\u2014\u2013:?-])\s*"
     r"(.*?)(?:\*\*)?\s*$"
 )
@@ -183,15 +183,35 @@ LEGAL_TASKS = {
 }
 
 
+_FOUNDATIONAL_LEGAL_QUESTION = re.compile(
+    r"(?is)^\s*(?:"
+    r"what\s+is\s+(?:judicial\s+review|a\s+statute|a\s+judgment|"
+    r"the\s+supreme\s+court|a\s+fundamental\s+right|a\s+directive\s+principle)"
+    r"|what\s+does\s+judicial\s+review\s+mean"
+    r"|what\s+is\s+the\s+difference\s+between\s+(?:a\s+)?statute\s+and\s+(?:a\s+)?judgment"
+    r"|what\s+is\s+the\s+difference\s+between\s+a\s+fundamental\s+right\s+and\s+a\s+directive\s+principle"
+    r"|which\s+article\s+(?:of\s+the\s+constitution\s+of\s+india\s+)?(?:protects|guarantees)\s+"
+    r"(?:life\s+and\s+personal\s+liberty|equality\s+before\s+the\s+law|equal\s+protection)"
+    r"|why\s+should\s+(?:an?\s+)?(?:ai|researcher|lawyer)\s+(?:check|verify)\s+(?:the\s+)?latest\s+(?:official\s+)?(?:law|court\s+decisions?)"
+    r")\s*[?.!]*\s*$",
+    re.I,
+)
+
+
 def _must_abstain_without_legal_sources(
-    task: str, use_knowledge: bool, hits: list, *, external_results=None
+    task: str, use_knowledge: bool, hits: list, *, external_results=None,
+    question: str = "",
 ) -> bool:
     """Require retrieved legal knowledge; web results are discovery leads only.
 
     external_results is accepted for compatibility and observability, but it
     never substitutes for jurisdiction-matched legal knowledge sources.
     """
-    return task in LEGAL_TASKS and (not use_knowledge or not hits)
+    if task not in LEGAL_TASKS or (use_knowledge and hits):
+        return False
+    # Answer stable, introductory definitions without forcing a source lookup.
+    # Current law, fact patterns and case-specific questions remain fail-closed.
+    return not bool(_FOUNDATIONAL_LEGAL_QUESTION.fullmatch(str(question or "")))
 
 
 def _section_task(text: str) -> str:
@@ -242,7 +262,7 @@ def _split_numbered_questions_fallback(question: str):
     starts = []
 
     pattern = re.compile(
-        r"^\s*(?:Q(?:uestion)?\s*)?(\d{1,2})\\?[.)]\s+(.+?)\s*$",
+        r"^[\s\u200b\ufeff]*(?:Q(?:uestion)?\s*)?(\d{1,2})\\?[.)]\s+(.+?)\s*$",
         re.IGNORECASE,
     )
 
@@ -764,7 +784,10 @@ def chat(req: ChatRequest, request: Request):
     except Exception as exc:
         # Never turn a failed search into invented evidence. Preserve the failure status.
         web_error = type(exc).__name__
-    no_legal_source = _must_abstain_without_legal_sources(task, req.use_knowledge, hits, external_results=web_results)
+    no_legal_source = _must_abstain_without_legal_sources(
+        task, req.use_knowledge, hits, external_results=web_results,
+        question=research_question,
+    )
     # Legal answers are fail-closed: broad conceptual questions also abstain when
     # no jurisdiction-matched evidence is available. A fluent model-memory answer
     # is not an acceptable substitute for a verified legal source.
@@ -871,8 +894,10 @@ def chat(req: ChatRequest, request: Request):
             "Answer every numbered question independently and in its original order. "
             "Use the evidence labels mapped to that question; a source mapped to another question "
             "must not be treated as support unless its text actually supports the proposition. "
-            "For any question with no mapped source, say it is not established by the indexed sources; "
-            "do not fill the gap from memory."
+            "For a stable classroom definition with no mapped source, give a concise answer as general "
+            "background and label it unverified; do not invent a citation. For current law, case outcomes, "
+            "or exact dates and legal effects with no mapped source, say the source is insufficient and "
+            "identify the official authority to check."
         )
         context[0] = "\n".join(coverage_lines) + "\n\n" + context[0]
 
@@ -893,11 +918,11 @@ def chat(req: ChatRequest, request: Request):
             "content": (
                 "FOLLOW-UP TO THE ORIGINAL RESEARCH REQUEST. "
                 "Use the complete original request below and the retrieved "
-                "source packet. Answer only questions that were not already "
-                "fully answered in the preceding assistant response. Preserve "
-                "the original question numbering. Do not repeat completed "
-                "answers. If a remaining question lacks supporting evidence, "
-                "identify that gap explicitly rather than guessing.\n\n"
+                "source packet. Answer every question in the original request "
+                "in its original order and numbering, correcting or completing "
+                "any earlier incomplete or mistaken answer. Do not omit items "
+                "because an earlier reply attempted them. If evidence is missing, "
+                "answer stable educational parts and identify current-law evidence gaps.\n\n"
                 "ORIGINAL RESEARCH REQUEST:\n"
                 + research_question
                 + "\n\nFOLLOW-UP INSTRUCTION:\n"

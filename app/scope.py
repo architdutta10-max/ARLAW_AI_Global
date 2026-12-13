@@ -3,10 +3,9 @@ from __future__ import annotations
 import re
 
 SCOPE_REFUSAL = (
-    "I am ARLAW AI Global, a specialised legal, economic and judicial research assistant. "
-    "Your question falls outside my designated scope. I can assist with legal research, "
-    "legislation, case law, judicial analysis, economics, public policy and related "
-    "professional workflows."
+    "I am ARLAW AI Global, a research assistant for law, economics, politics, governance, "
+    "international affairs and related professional workflows. This request appears outside "
+    "that scope."
 )
 
 _PATTERNS = {
@@ -55,6 +54,8 @@ _PATTERNS = {
     "governance": r"\b(governance|public policy|public administration|government|"
                   r"regulator|regulatory|institution|transparency|accountability|"
                   r"public procurement|welfare policy|administrative reform|reservation policy|reservation system|affirmative action|social justice|economically weaker sections|EWS quota)\b",
+    "politics": r"\b(politics|political|politician|politicians|political science|political economy|election|elections|electoral|vote|voting|voter|voters|ballot|political party|political parties|party system|campaign|campaigns|legislature|parliament|parliamentary|president|prime minister|head of state|government formation|coalition government|political ideology|ideologies|liberalism|conservatism|socialism|communism|fascism|libertarianism|nationalism|populism|democracy|authoritarianism|federalism|public opinion|constituency|referendum|political institution|political institutions|foreign policy)\b",
+    "international_affairs": r"\b(international|international relations|international affairs|geopolitics|foreign policy|foreign affairs|diplomacy|diplomatic|bilateral|multilateral|united nations|security council|nato|european union|asean|g[78]|g20|treaty|armed conflict|civil war|war|ceasefire|peace process|territorial dispute|border dispute|sanctions|global governance|sovereignty|international organization|international organisation|relations between (?:countries|states)|country relations)\b|\b[A-Z][\w.-]*\s*[-–]\s*[A-Z][\w.-]*\s+relations\b",
     "professional": r"\b(accounting|bookkeeping|audit|tax|gst|income tax|tds|"
                     r"financial statement|balance sheet|due diligence|risk assessment|"
                     r"document review|contract review|legal drafting|case management|"

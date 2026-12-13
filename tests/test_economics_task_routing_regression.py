@@ -46,6 +46,17 @@ def test_article_21_remains_legal_research():
     assert classify_task("Explain Article 21 of the Constitution of India.") == "legal_research"
 
 
+def test_foundational_legal_question_can_be_answered_without_retrieval():
+    from app.main import _must_abstain_without_legal_sources
+
+    assert not _must_abstain_without_legal_sources(
+        "legal_research", True, [], question="Which article protects life and personal liberty?"
+    )
+    assert _must_abstain_without_legal_sources(
+        "legal_research", True, [], question="What is the current legal effect of C.O. 273?"
+    )
+
+
 def test_ews_amendment_remains_legal_research():
     q = "Explain the 103rd Constitutional Amendment and EWS reservation."
     assert classify_task(q) == "legal_research"

@@ -32,6 +32,25 @@ def test_supports_markdown_escaped_numbering_and_wrapped_questions():
     assert "ceteris paribus" in sections[1]["text"].lower()
 
 
+def test_research_parser_handles_zero_width_prefixes_and_restarted_section_numbers():
+    from app.main import _split_research_sections
+
+    prompt = (
+        "Constitutional law\n"
+        "\u200b1. Which article protects life and personal liberty?\n"
+        "\ufeff2. What is judicial review?\n"
+        "Economics\n"
+        "\u200b1. What is a census?\n"
+        "2. What is the median?"
+    )
+    sections = _split_research_sections(prompt)
+
+    assert [section["number"] for section in sections] == [1, 2, 1, 2]
+    assert "life and personal liberty" in sections[0]["title"].lower()
+    assert "judicial review" in sections[1]["title"].lower()
+    assert "census" in sections[2]["title"].lower()
+
+
 def test_does_not_split_nonsequential_numbered_text():
     prompt = "2. Second item\n4. Fourth item"
 

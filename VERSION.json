@@ -1,8 +1,8 @@
 {
     "name": "ARLAW AI Global",
-    "version": "4.0.0",
-    "release": "Universal professional scope gate and shared internet research gateway",
-    "release_scope": "Adds strict legal/economic/judicial/governance/public-policy purpose gating and a shared external research packet supplied to all conversational model providers. Web search requires TAVILY_API_KEY. Retrieved web material is unverified evidence; no legal accuracy, source authenticity, currency, security audit or production certification is implied.",
+    "version": "4.0.3",
+    "release": "Broader global research scope and complete multi-question handling",
+    "release_scope": "Improves copied-list parsing, multi-question answer completeness, foundational legal education fallbacks, and scope coverage for politics and international affairs. Web results remain unverified evidence; no legal accuracy, source authenticity, currency, security audit or production certification is implied.",
     "requires_maintenance": true,
     "production_certified": false,
     "legal_accuracy_certified": false,

@@ -1,4 +1,5 @@
-﻿from app.scope import assess_scope
+from app.scope import assess_scope
+import pytest
 
 def test_legal_research_is_in_scope():
     assert assess_scope("Explain Article 21 of the Constitution of India")["in_scope"]
@@ -23,7 +24,20 @@ def test_short_follow_up_inherits_legal_context():
     ]
     assert assess_scope("Explain more", messages)["in_scope"]
 
-import pytest
+
+@pytest.mark.parametrize("question, category", [
+    ("Who won the national election?", "politics"),
+    ("Explain the role of parliament in a coalition government", "politics"),
+    ("What is the current foreign policy debate?", "politics"),
+    ("Explain socialism and liberalism as political ideologies", "politics"),
+    ("Explain India-China relations", "international_affairs"),
+    ("What does the UN Security Council do?", "international_affairs"),
+    ("How do sanctions affect a country?", "international_affairs"),
+])
+def test_politics_and_global_affairs_are_in_scope(question, category):
+    result = assess_scope(question)
+    assert result["in_scope"] is True, question
+    assert category in result["categories"], question
 
 @pytest.mark.parametrize("question", [
     "Which article protects life and personal liberty?",

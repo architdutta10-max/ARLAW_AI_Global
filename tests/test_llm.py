@@ -140,6 +140,17 @@ Answer four."""
     assert llm._numbered_question_count(answer) == 4
 
 
+def test_question_coverage_uses_recovered_original_once():
+    prompt = (
+        "FOLLOW-UP TO THE ORIGINAL RESEARCH REQUEST.\n"
+        "ORIGINAL RESEARCH REQUEST:\n"
+        "1. First question?\n2. Second question?"
+        "\n\nFOLLOW-UP INSTRUCTION:\n"
+        "Answer these same 2 questions again:\n1. First question?\n2. Second question?"
+    )
+    assert llm._numbered_question_sequence(llm._coverage_request_text(prompt)) == [1, 2]
+
+
 def test_generate_retries_when_numbered_questions_are_omitted(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     monkeypatch.setenv("OLLAMA_ENABLED", "false")

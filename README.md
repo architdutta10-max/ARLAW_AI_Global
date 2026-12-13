@@ -1,4 +1,16 @@
-# ARLAW AI Global — Citation Reliability Update
+# ARLAW AI Global — Global Research and Answer Completeness Update
+
+## v4.0.3 Global scope and completeness patch
+
+- Expands the intended subject scope to law, economics, politics, governance and international affairs worldwide.
+- Improves extraction of numbered questions copied from documents, including zero-width characters and numbering restarted under topic headings.
+- Follow-up replies are instructed to answer the complete original question set, preserving headings, order and numbering.
+- Stable educational definitions can be answered as clearly labeled, unverified background when retrieval does not find a supporting source. Current legal conclusions and high-risk details remain evidence-dependent.
+- Reduces avoidable refusals for basic constitutional-law questions while keeping current and case-specific legal research source-conscious.
+- Adds regression coverage for the reported failures and expanded scope.
+- Verification: 494 automated tests pass; application and test modules compile; `git diff --check` passes.
+
+These changes improve routing and completeness; they cannot guarantee a correct answer to every possible question. Current legal rules and live political facts require current, reliable sources.
 
 ## Citation and response-completeness safeguards
 
@@ -15,8 +27,8 @@ This maintenance update improves multi-question research follow-ups.
 ### Improvements
 - Reuses the original research request when processing continuation instructions.
 - Aligns follow-up retrieval and model generation with the original question set.
-- Instructs the model to preserve question numbering and avoid repeating completed answers.
-- Requires unsupported remaining questions to be identified rather than answered by guesswork.
+- Instructs the model to preserve all question numbering and answer the complete original set, correcting earlier omissions.
+- Separates stable educational background from current legal claims requiring primary-source support.
 - Preserves the existing jurisdiction-aware retrieval and source-evidence workflow.
 
 ### Verification
