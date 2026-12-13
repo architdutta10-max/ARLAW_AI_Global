@@ -532,7 +532,7 @@ def _parse_duration(raw):
     return sum(float(number) * scale[unit] for number, unit in parts)
 
 
-def _retry_delay(response):
+def _retry_delay(response, default=10.0):
     """Extract provider-directed retry delay from headers or common error bodies."""
     headers = getattr(response, "headers", {}) or {}
     candidates = [headers.get("retry-after"), headers.get("x-ratelimit-reset-tokens"),
@@ -567,7 +567,7 @@ def _retry_delay(response):
         seconds = _parse_duration(value)
         if seconds is not None and seconds >= 0:
             return min(65.0, max(1.0, seconds + 0.5))
-    return 10.0
+    return default
 
 
 def _ollama(payload):
@@ -687,9 +687,15 @@ def _gemini(payload):
         "Content-Type": "application/json",
     }
     response = requests.post(url, headers=headers, json=request_json, timeout=timeout)
-    if response.status_code == 429:
-        delay = _retry_delay(response)
-        max_retry = max(0.0, min(10.0, float(os.getenv("ARLAW_GEMINI_429_RETRY_MAX_SECONDS", "5"))))
+    if response.status_code in (429, 503):
+        status = response.status_code
+        delay = _retry_delay(response, default=2.0 if status == 503 else 10.0)
+        retry_env = (
+            "ARLAW_GEMINI_503_RETRY_MAX_SECONDS"
+            if status == 503
+            else "ARLAW_GEMINI_429_RETRY_MAX_SECONDS"
+        )
+        max_retry = max(0.0, min(10.0, float(os.getenv(retry_env, "5"))))
         if delay <= max_retry:
             time.sleep(delay)
             response = requests.post(url, headers=headers, json=request_json, timeout=timeout)

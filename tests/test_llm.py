@@ -846,6 +846,46 @@ def test_gemini_uses_separate_connect_and_read_timeouts(monkeypatch):
     assert captured["timeout"] == (10, 150)
 
 
+def test_gemini_retries_one_transient_503(monkeypatch):
+    import requests
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("ARLAW_GEMINI_503_RETRY_MAX_SECONDS", "3")
+    calls, sleeps = [], []
+
+    class Response:
+        def __init__(self, status, data):
+            self.status_code = status
+            self.headers = {}
+            self.text = "temporary overload"
+            self._data = data
+
+        def json(self):
+            return self._data
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise requests.HTTPError(response=self)
+
+    def fake_post(*args, **kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            return Response(503, {"error": {"status": "UNAVAILABLE"}})
+        return Response(200, {"candidates": [{
+            "content": {"parts": [{"text": "recovered"}]},
+            "finishReason": "STOP",
+        }]})
+
+    monkeypatch.setattr(llm.requests, "post", fake_post)
+    monkeypatch.setattr(llm.time, "sleep", lambda seconds: sleeps.append(seconds))
+    answer, model, finish = llm._gemini([{"role": "user", "content": "test"}])
+
+    assert answer == "recovered"
+    assert finish == "stop"
+    assert len(calls) == 2
+    assert sleeps == [2.0]
+
+
 
 def test_generate_uses_aggregate_routed_task_from_context(monkeypatch):
     calls = []
