@@ -117,6 +117,95 @@ def test_generate_marks_unrepaired_citation_labels_unverified(monkeypatch):
     assert "marked in the answer" in meta["quality_warning"]
 
 
+def test_numbered_question_count_handles_repeated_sections_and_zero_width_prefix():
+    request = """Topic one
+1. First question?
+2. Second question?
+Topic two
+\u200b1. Third question?
+2. Fourth question?"""
+    answer = """**1. First question?**
+Answer one.
+
+**2. Second question?**
+Answer two.
+
+**1. Third question?**
+Answer three.
+
+**2. Fourth question?**
+Answer four."""
+
+    assert llm._numbered_question_count(request) == 4
+    assert llm._numbered_question_count(answer) == 4
+
+
+def test_generate_retries_when_numbered_questions_are_omitted(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    calls = []
+    request = """Topic one
+1. First question?
+2. Second question?
+Topic two
+1. Third question?"""
+
+    def fake_provider(payload):
+        calls.append(payload)
+        if len(calls) == 1:
+            return "1. First answer.\n\n2. Second answer.", "test-model"
+        return "1. First answer.\n\n2. Second answer.\n\n1. Third answer.", "test-model"
+
+    monkeypatch.setattr(llm, "PROVIDERS", {"groq": fake_provider})
+    answer, error, meta = llm.generate([{"role": "user", "content": request}])
+
+    assert error is None
+    assert llm._numbered_question_count(answer) == 3
+    assert meta["question_coverage"] == {
+        "requested": 3, "numbered_items_returned": 3,
+        "numbering_matches": True, "complete": True,
+    }
+    assert meta["question_coverage_repaired"] is True
+    assert len(calls) == 2
+
+
+def test_generate_warns_if_numbered_question_omission_persists(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    request = "1. First question?\n2. Second question?\n3. Third question?"
+    answer = "1. First answer.\n\n2. Second answer."
+    monkeypatch.setattr(llm, "PROVIDERS", {"groq": lambda payload: (answer, "test-model")})
+
+    result, error, meta = llm.generate([{"role": "user", "content": request}])
+
+    assert error is None
+    assert result == answer
+    assert meta["question_coverage"]["complete"] is False
+    assert "INCOMPLETE ANSWER" in meta["quality_warning"]
+
+
+def test_generate_repairs_repeated_numbering(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    calls = []
+    request = "1. First question?\n2. Second question?\n3. Third question?"
+
+    def fake_provider(payload):
+        calls.append(payload)
+        if len(calls) == 1:
+            return "1. First answer.\n1. Second answer.\n1. Third answer.", "test-model"
+        return "1. First answer.\n2. Second answer.\n3. Third answer.", "test-model"
+
+    monkeypatch.setattr(llm, "PROVIDERS", {"groq": fake_provider})
+    answer, error, meta = llm.generate([{"role": "user", "content": request}])
+
+    assert error is None
+    assert llm._numbered_question_sequence(answer) == [1, 2, 3]
+    assert meta["question_coverage"]["numbering_matches"] is True
+    assert meta["question_coverage_repaired"] is True
+    assert len(calls) == 2
+
+
 def test_peer_review_uses_other_configured_provider(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")

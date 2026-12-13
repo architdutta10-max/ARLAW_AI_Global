@@ -1,10 +1,12 @@
 # ARLAW AI Global — Citation Reliability Update
 
-## Citation reference guard
+## Citation and response-completeness safeguards
 
 - If a response cites a source label that retrieval did not provide, ARLAW retries once with the actual available-label set.
 - If the retry still uses an unavailable label, the app marks it as an unverified citation and exposes that in response metadata.
 - This guard prevents fabricated retrieval references from appearing valid; it does not establish semantic source support or legal correctness.
+- For multi-question requests, ARLAW checks the returned question-number sequence, retries once when items are omitted or misnumbered, and warns when the retry remains incomplete.
+- Scope routing recognizes plain-language constitutional-law and economics/statistics questions as well as domain keywords; unrelated requests remain outside scope.
 
 ## v4.0.2 Follow-up Reliability Patch
 
@@ -18,7 +20,7 @@ This maintenance update improves multi-question research follow-ups.
 - Preserves the existing jurisdiction-aware retrieval and source-evidence workflow.
 
 ### Verification
-- Project test suite: 452 tests passed.
+- Project test suite: 484 tests passed.
 - Application Python compilation: passed.
 - Git whitespace validation: passed.
 
@@ -42,7 +44,7 @@ The v4.0.2 knowledge and evidence-routing update includes:
 - Regression tests for repeated question numbering and economics/legal routing.
 
 Local verification on Python 3.11:
-- **452 automated tests passed.**
+- **484 automated tests passed.**
 - Python application and test compilation passed.
 - Git whitespace validation passed.
 

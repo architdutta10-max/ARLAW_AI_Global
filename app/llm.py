@@ -156,21 +156,34 @@ def classify_task(text: str) -> str:
         "planning commission",
         "niti aayog",
         "informal sector",
+        "job security",
+        "social benefits",
+        "surplus labor",
+        "surplus labour",
         "unorganised sector",
         "unorganized sector",
         "sustainable development",
+        "present needs",
         "future generations",
         "complete enumeration",
+        "statistics for economics",
+        "economic statistics",
         "census method",
+        "census",
         "arithmetic mean",
+        "mean, median",
         "extreme values",
         "outliers",
+        "ordered dataset",
+        "middle value",
         "median",
+        "mode",
         "karl pearson",
         "pearson coefficient",
         "coefficient of correlation",
         "linear correlation",
         "base year",
+        "index number",
         "reference year",
         "giffen",
         "veblen",
@@ -179,6 +192,8 @@ def classify_task(text: str) -> str:
         "substitution effect",
         "income effect",
         "conspicuous consumption",
+        "status or prestige",
+        "status consumption",
     )
     # Preserve legal intent when an economics keyword appears inside
     # an explicitly legal question. Do not treat the generic word "law"
@@ -766,6 +781,20 @@ def _generate_complete(name: str, payload: list[dict]) -> dict:
 
 # Accepts [S1], [S1, S2], [S1; S2] and **S1**.
 _CITE_RE = re.compile(r"\[(S\d+(?:\s*[,;]\s*S\d+)*)\]|\*\*(S\d+)\*\*")
+_NUMBERED_QUESTION_RE = re.compile(
+    r"(?m)^[\s\u200b\ufeff]*(?:#{1,6}\s*)?(?:\*\*)?"
+    r"(?:Q(?:uestion)?\s*)?(\d{1,2})\s*\\?[.)\u2014\u2013:?-]\s+\S"
+)
+
+
+def _numbered_question_sequence(text: str) -> list[int]:
+    """Return heading numbers in order, retaining numbering restarted by sections."""
+    return [int(match.group(1)) for match in _NUMBERED_QUESTION_RE.finditer(text or "")]
+
+
+def _numbered_question_count(text: str) -> int:
+    """Count explicit numbered question headings, including repeated section numbering."""
+    return len(_numbered_question_sequence(text))
 
 
 def _cited_labels(text: str) -> list[str]:
@@ -972,6 +1001,50 @@ def generate(messages, context="", source_labels=None):
         except (requests.RequestException, RuntimeError, KeyError, IndexError, TypeError, ValueError):
             pass
 
+    requested_question_sequence = _numbered_question_sequence(question)
+    answered_question_sequence = _numbered_question_sequence(answer)
+    requested_question_count = len(requested_question_sequence)
+    answered_question_count = len(answered_question_sequence)
+    question_coverage = {
+        "requested": requested_question_count,
+        "numbered_items_returned": answered_question_count,
+        "numbering_matches": answered_question_sequence == requested_question_sequence,
+        "complete": (requested_question_count < 2 or answered_question_sequence == requested_question_sequence),
+    }
+    question_coverage_repaired = False
+    if requested_question_count >= 2 and not question_coverage["complete"]:
+        question_payload = list(payload)
+        question_payload.insert(1, {"role": "system", "content": (
+            "COMPLETENESS REPAIR REQUIRED: The original request contains "
+            f"{requested_question_count} numbered questions, but the draft contains only "
+            f"{answered_question_count} numbered answers. Expected heading-number sequence: "
+            f"{requested_question_sequence}. Draft sequence: {answered_question_sequence}. "
+            "Rewrite the response to answer every "
+            "question in order. Numbering may restart under section headings; preserve each "
+            "section and its original numbering. Do not omit a section to save space. If an "
+            "item cannot be answered from the supplied evidence, state that explicitly under "
+            "that item's number instead of leaving it out.")})
+        try:
+            completed_result = _generate_complete(primary["provider"], question_payload)
+            completed_sequence = _numbered_question_sequence(completed_result["answer"])
+            completed_count = len(completed_sequence)
+            if (completed_sequence == requested_question_sequence
+                    and len(completed_result["answer"]) >= min(80, len(answer) * 0.5)):
+                primary = completed_result
+                answer = primary["answer"]
+                quality = repetition_report(answer)
+                answered_question_sequence = completed_sequence
+                answered_question_count = completed_count
+                question_coverage_repaired = True
+        except (requests.RequestException, RuntimeError, KeyError, IndexError, TypeError, ValueError):
+            pass
+        question_coverage = {
+            "requested": requested_question_count,
+            "numbered_items_returned": answered_question_count,
+            "numbering_matches": answered_question_sequence == requested_question_sequence,
+            "complete": answered_question_sequence == requested_question_sequence,
+        }
+
     reviewers = []
     available_labels = source_labels or []
     citation_check = validate_citations(answer, available_labels)
@@ -1024,6 +1097,8 @@ def generate(messages, context="", source_labels=None):
                 "note": "These safeguards reduce unsupported claims but do not certify legal accuracy or independently verify source support."
             },
             "citation_validation": citation_check,
+            "question_coverage": question_coverage,
+            "question_coverage_repaired": question_coverage_repaired,
             "citation_repair_attempted": bool(invalid_before_repair),
             "citation_repaired": citation_repaired,
             "quality": quality, "repetition_repair_attempted": bool(quality["is_repetitive"] or repaired),
@@ -1037,6 +1112,12 @@ def generate(messages, context="", source_labels=None):
         warnings.append("The response contains citation labels that were not supplied by retrieval.")
     if citation_check.get("invalid_labels_marked_unverified"):
         warnings.append("One or more invented citation labels remain unverified and were marked in the answer.")
+    if not question_coverage["complete"]:
+        warnings.append(
+            f"INCOMPLETE ANSWER: expected question-number sequence {requested_question_sequence}, "
+            f"but response numbering is {answered_question_sequence}. Check for omitted, repeated, "
+            "or out-of-order items before relying on this response."
+        )
     if _high_risk_legal_number_warning(answer, task):
         warnings.append("Verify exact legal figures against the current official primary source; citation labels alone do not verify them.")
     # Citation coverage remains machine-readable in citation_validation. It is a
