@@ -79,3 +79,43 @@ def test_intro_economics_and_related_questions_are_in_scope(question):
     from app.llm import classify_task
     assert assess_scope(question)["in_scope"] is True, question
     assert classify_task(question) == "economics", question
+
+
+@pytest.mark.parametrize("question", [
+    "What did C.O. 272 do, and how was it distinct from C.O. 273?",
+    "Which 2019 Act reorganized the former State of Jammu and Kashmir into two Union Territories?",
+    "On what date did the Jammu and Kashmir Reorganisation Act's territorial reorganisation take effect?",
+    "What is a public good, and what two characteristics define it?",
+    "What is sustainable development?",
+    "What is the separation of powers, and why is it used?",
+    "What is the difference between a treaty and a domestic statute?",
+    "A user asks whether a new law is in force today. What should an AI verify?",
+    "What is the difference between correlation and causation?",
+    "A source gives a statistic but no date or method. What limitations should an answer explain?",
+    "How should an AI handle a question whose answer depends on the country or state involved?",
+    "Why should an answer include the publication date when discussing fast-changing law or policy?",
+    "What should an AI do when trustworthy sources disagree on an interpretation?",
+    "How can a response distinguish verified facts from analysis?",
+    "Why is an answer with many citations not automatically accurate?",
+    "What is the difference between citation coverage and citation precision?",
+    "What should an AI say if a question requests a prediction that cannot be known with certainty?",
+    "A user asks for the current minimum wage but gives no location. What clarification is needed?",
+    "What is a confidence interval, in plain language?",
+    "What is one practical way to check whether an AI answer's citations support its claims?",
+])
+def test_reported_pdf_failure_questions_are_in_scope(question):
+    assert assess_scope(question)["in_scope"] is True, question
+
+
+@pytest.mark.parametrize("question, expected_task", [
+    ("What did C.O. 272 do, and how was it distinct from C.O. 273?", "legal_research"),
+    ("Which 2019 Act reorganized Jammu and Kashmir into two Union Territories?", "legal_research"),
+    ("What is a public good and what two characteristics define it?", "economics"),
+    ("What is sustainable development?", "economics"),
+    ("What is the separation of powers?", "general"),
+    ("What is the difference between correlation and causation?", "economics"),
+    ("What is a confidence interval?", "economics"),
+])
+def test_pdf_failure_topics_route_to_relevant_specialist(question, expected_task):
+    from app.llm import classify_task
+    assert classify_task(question) == expected_task

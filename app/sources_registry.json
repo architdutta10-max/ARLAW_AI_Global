@@ -277,6 +277,76 @@
       "type": "Official tax guidance",
       "authority": "official secondary",
       "as_of": "2026-11-25"
+    },
+    {
+      "jurisdiction": "IN",
+      "name": "NCERT — Government Budget and Public Goods (Chapter 5)",
+      "url": "https://www.ncert.nic.in/textbook/pdf/leec105.pdf",
+      "type": "Economics textbook",
+      "authority": "official secondary"
+    },
+    {
+      "jurisdiction": "GLOBAL",
+      "name": "NIST CSRC — Confidence Interval Glossary",
+      "url": "https://csrc.nist.gov/glossary/term/Confidence_interval",
+      "type": "Statistical terminology",
+      "authority": "official"
+    },
+    {
+      "jurisdiction": "GLOBAL",
+      "name": "NIST/SEMATECH e-Handbook — Confidence Intervals",
+      "url": "https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm",
+      "type": "Statistical methods",
+      "authority": "official"
+    },
+    {
+      "jurisdiction": "INTL",
+      "name": "United Nations — Charter of the United Nations (full text)",
+      "url": "https://www.un.org/en/about-us/un-charter/full-text",
+      "type": "Treaty",
+      "authority": "official primary"
+    },
+    {
+      "jurisdiction": "INTL",
+      "name": "United Nations Treaty Collection — treaty records and status",
+      "url": "https://treaties.un.org/Pages/Content.aspx?path=DB/UNTS/pageIntro_en.xml",
+      "type": "Treaties",
+      "authority": "official"
+    },
+    {
+      "jurisdiction": "IN",
+      "name": "Constitution of India — official text, Article 370 and appendices",
+      "url": "https://www.legislative.gov.in/static/uploads/2025/08/cb1b190ea633a1746368ed1fac35fb30.pdf",
+      "type": "Constitution and Presidential Orders",
+      "authority": "official primary"
+    },
+    {
+      "jurisdiction": "IN",
+      "name": "Supreme Court of India — In Re: Article 370 (judgment, 11 December 2023)",
+      "url": "https://api.sci.gov.in/supremecourt/2019/29796/29796_2019_1_1501_49019_Judgement_11-Dec-2023.pdf",
+      "type": "Judgment",
+      "authority": "official primary"
+    },
+    {
+      "jurisdiction": "IN",
+      "name": "India Code — Jammu and Kashmir Reorganisation Act, 2019",
+      "url": "https://www.indiacode.nic.in/bitstream/123456789/15242/1/re-organisation_act%2C2019.pdf",
+      "type": "Legislation",
+      "authority": "official primary"
+    },
+    {
+      "jurisdiction": "IN",
+      "name": "NCERT Political Theory — Judiciary and constitutional institutions",
+      "url": "https://www.ncert.nic.in/textbook/pdf/keps206.pdf",
+      "type": "Civics textbook",
+      "authority": "official secondary"
+    },
+    {
+      "jurisdiction": "IN",
+      "name": "Government of India eGazette — About the Gazette of India",
+      "url": "https://egazette.gov.in/Aboutus.aspx",
+      "type": "Official Gazette guidance",
+      "authority": "official"
     }
   ]
 }

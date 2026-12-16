@@ -1,5 +1,11 @@
 # ARLAW AI Global — Global Research and Answer Completeness Update
 
+## v4.0.7 PDF-topic coverage and source expansion
+
+- Adds research-method scope and retrieval for evidence, citation quality, source disagreement, confidence intervals, causation, current-law checks, and location-dependent questions.
+- Adds official NCERT, NIST, United Nations, India Code, Constitution of India, and Supreme Court document references.
+- Clarifies the distinct roles of C.O. 272 and C.O. 273 and the Supreme Court’s invalidation of the Article 367 substitution while upholding the separate constitutional actions.
+
 ## v4.0.6 Gemini model failover
 
 - Retries short Gemini 429/500/503 overload windows, then tries configured alternate Gemini models before moving to the next provider.

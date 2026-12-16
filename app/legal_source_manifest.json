@@ -141,6 +141,38 @@
           "update_frequency": "not established",
           "licence_access_constraints": "must be checked",
           "notes": "Existing registry entry only; URL, authority, currency, completeness and access terms have not been independently verified in this upgrade."
+        },
+        {
+          "name": "NIST CSRC — Confidence Interval Glossary",
+          "url": "https://csrc.nist.gov/glossary/term/Confidence_interval",
+          "source_type": "Statistical terminology",
+          "declared_authority": "official",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-level only; does not establish comprehensive jurisdictional coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific document page checked for title/content on 2026-12-16; current completeness, later amendments and case-law status must be independently rechecked."
+        },
+        {
+          "name": "NIST/SEMATECH e-Handbook — Confidence Intervals",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm",
+          "source_type": "Statistical methods",
+          "declared_authority": "official",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-level only; does not establish comprehensive jurisdictional coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific document page checked for title/content on 2026-12-16; current completeness, later amendments and case-law status must be independently rechecked."
         }
       ],
       "gaps": [],
@@ -186,6 +218,38 @@
           "update_frequency": "not established",
           "licence_access_constraints": "must be checked",
           "notes": "Existing registry entry only; URL, authority, currency, completeness and access terms have not been independently verified in this upgrade."
+        },
+        {
+          "name": "United Nations — Charter of the United Nations (full text)",
+          "url": "https://www.un.org/en/about-us/un-charter/full-text",
+          "source_type": "Treaty",
+          "declared_authority": "official primary",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-level only; does not establish comprehensive jurisdictional coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific document page checked for title/content on 2026-12-16; current completeness, later amendments and case-law status must be independently rechecked."
+        },
+        {
+          "name": "United Nations Treaty Collection — treaty records and status",
+          "url": "https://treaties.un.org/Pages/Content.aspx?path=DB/UNTS/pageIntro_en.xml",
+          "source_type": "Treaties",
+          "declared_authority": "official",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-level only; does not establish comprehensive jurisdictional coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific document page checked for title/content on 2026-12-16; current completeness, later amendments and case-law status must be independently rechecked."
         }
       ],
       "gaps": [],
@@ -497,6 +561,102 @@
           "update_frequency": "not established",
           "licence_access_constraints": "must be checked",
           "notes": "Existing registry entry only; URL, authority, currency, completeness and access terms have not been independently verified in this upgrade."
+        },
+        {
+          "name": "NCERT — Government Budget and Public Goods (Chapter 5)",
+          "url": "https://www.ncert.nic.in/textbook/pdf/leec105.pdf",
+          "source_type": "Economics textbook",
+          "declared_authority": "official secondary",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-level only; does not establish comprehensive jurisdictional coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific document page checked for title/content on 2026-12-16; current completeness, later amendments and case-law status must be independently rechecked."
+        },
+        {
+          "name": "Constitution of India — official text, Article 370 and appendices",
+          "url": "https://www.legislative.gov.in/static/uploads/2025/08/cb1b190ea633a1746368ed1fac35fb30.pdf",
+          "source_type": "Constitution and Presidential Orders",
+          "declared_authority": "official primary",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-level only; does not establish comprehensive jurisdictional coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific document page checked for title/content on 2026-12-16; current completeness, later amendments and case-law status must be independently rechecked."
+        },
+        {
+          "name": "Supreme Court of India — In Re: Article 370 (judgment, 11 December 2023)",
+          "url": "https://api.sci.gov.in/supremecourt/2019/29796/29796_2019_1_1501_49019_Judgement_11-Dec-2023.pdf",
+          "source_type": "Judgment",
+          "declared_authority": "official primary",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-level only; does not establish comprehensive jurisdictional coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific document page checked for title/content on 2026-12-16; current completeness, later amendments and case-law status must be independently rechecked."
+        },
+        {
+          "name": "India Code — Jammu and Kashmir Reorganisation Act, 2019",
+          "url": "https://www.indiacode.nic.in/bitstream/123456789/15242/1/re-organisation_act%2C2019.pdf",
+          "source_type": "Legislation",
+          "declared_authority": "official primary",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-level only; does not establish comprehensive jurisdictional coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific document page checked for title/content on 2026-12-16; current completeness, later amendments and case-law status must be independently rechecked."
+        },
+        {
+          "name": "NCERT Political Theory — Judiciary and constitutional institutions",
+          "url": "https://www.ncert.nic.in/textbook/pdf/keps206.pdf",
+          "source_type": "Civics textbook",
+          "declared_authority": "official secondary",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-specific; not comprehensive coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific official page checked on 2026-12-16; later amendments and current application still require verification."
+        },
+        {
+          "name": "Government of India eGazette — About the Gazette of India",
+          "url": "https://egazette.gov.in/Aboutus.aspx",
+          "source_type": "Official Gazette guidance",
+          "declared_authority": "official",
+          "as_of": "2026-12-16",
+          "verification_status": "primary_page_checked_2026-12-16",
+          "territorial_scope": "document-specific; not comprehensive coverage",
+          "languages": [
+            "en"
+          ],
+          "retrieval_method": "bundled_reference_and_web_checked",
+          "update_frequency": "check source on each current-law query",
+          "licence_access_constraints": "check official site terms",
+          "notes": "Specific official page checked on 2026-12-16; later amendments and current application still require verification."
         }
       ],
       "gaps": [],
