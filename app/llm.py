@@ -471,8 +471,12 @@ def fit_context(entries, limit=None):
 
 def _messages(messages, context="", task=None):
     """Build a bounded prompt so long chats do not consume the whole TPM window."""
-    payload = [{"role": "system", "content": SYSTEM + "\n\n" + SPECIALISTS.get(task or "general", SPECIALISTS["general"])}]
+    system_text = SYSTEM + "\n\n" + SPECIALISTS.get(task or "general", SPECIALISTS["general"])
+    payload = [{"role": "system", "content": system_text}]
     if context:
+        # Keep the assembled request bounded as system guidance grows. Preserve
+        # the recent-turn allowance by trimming retrieved excerpts first.
+        context_budget = max(1500, context_limit() - max(0, len(system_text) - 6500))
         payload.append({"role": "system", "content": (
             "RETRIEVED SOURCE PACKET. These excerpts may be incomplete or outdated. "
             "Cite claims supported by these excerpts. Stable educational definitions may be "
@@ -489,7 +493,7 @@ def _messages(messages, context="", task=None):
             "audit each material factual/legal proposition against the exact excerpt and "
             "its jurisdiction; remove or qualify unsupported propositions and ensure each "
             "citation supports the sentence where it appears. Apply a strict evidence gate to every numeric penalty, fine, imprisonment term, limitation period, effective date, statutory threshold and percentage: include it only when the exact retrieved excerpt supports it for that jurisdiction and date; otherwise mark it unverified. This is not independent "
-            "verification of source authenticity or current validity.\n" + str(context)[:context_limit()]
+            "verification of source authenticity or current validity.\n" + str(context)[:context_budget]
         )})
     elif task in ("legal_research", "civil_procedure", "lawyer_assistance", "judicial_research", "document_review"):
         payload.append({"role": "system", "content": (
@@ -737,7 +741,7 @@ def _gemini(payload):
                 break
             response.raise_for_status()
 
-        if response is not None and response.ok:
+        if response is not None and 200 <= response.status_code < 300:
             selected_model = candidate_model
             break
         if response is not None and response.status_code in (404, 429, 500, 503):

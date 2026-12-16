@@ -1,5 +1,11 @@
 # ARLAW AI Global — Global Research and Answer Completeness Update
 
+## v4.0.8 CI fixes
+
+- Keeps retrieved evidence within the prompt-size budget when system guidance grows.
+- Checks Gemini success using the HTTP status code.
+- Retains the PDF-topic coverage and source improvements from v4.0.7.
+
 ## v4.0.7 PDF-topic coverage and source expansion
 
 - Adds research-method scope and retrieval for evidence, citation quality, source disagreement, confidence intervals, causation, current-law checks, and location-dependent questions.

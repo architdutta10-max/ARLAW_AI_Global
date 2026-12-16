@@ -832,6 +832,7 @@ def test_gemini_uses_separate_connect_and_read_timeouts(monkeypatch):
     def fake_post(url, **kwargs):
         captured.update(kwargs)
         return SimpleNamespace(
+            status_code=200,
             raise_for_status=lambda: None,
             json=lambda: {"candidates": [{
                 "content": {"parts": [{"text": "ok"}]},

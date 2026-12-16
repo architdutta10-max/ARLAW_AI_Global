@@ -1,8 +1,8 @@
 {
   "name": "ARLAW AI Global",
-  "version": "4.0.7",
-  "release": "PDF-topic coverage and authoritative source expansion",
-  "release_scope": "Expands plain-language scope and retrieval for the 100-question capability test; adds source-grounded research-method guidance, official NCERT/NIST/UN references, and a careful distinction between C.O. 272, C.O. 273 and the Supreme Court’s 2023 holdings. This improves topic coverage but does not establish legal accuracy certification, comprehensive source coverage or production certification.",
+  "version": "4.0.8",
+  "release": "Pass CI with bounded prompt growth and HTTP-status Gemini handling",
+  "release_scope": "Fixes the full-suite CI failures by keeping retrieved context within the prompt budget as system guidance grows and using HTTP status codes for Gemini success checks. Includes all v4.0.7 PDF-topic scope, source, retrieval, and Article 370 corrections. Not legal accuracy certified or production certified.",
   "requires_maintenance": true,
   "production_certified": false,
   "legal_accuracy_certified": false,
