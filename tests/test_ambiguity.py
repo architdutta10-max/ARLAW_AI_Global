@@ -82,6 +82,7 @@ def test_coverage_endpoint_is_explicit_about_registry_limits():
 
 
 def test_full_bns_question_reaches_retrieval_in_chat_endpoint(monkeypatch):
+    monkeypatch.setattr("app.main.LEGAL_ABSTAIN", True)
     from fastapi.testclient import TestClient
     import app.main as main
 

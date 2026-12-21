@@ -1,5 +1,9 @@
 # ARLAW AI Global — Global Research and Answer Completeness Update
 
+## Criminal justice coverage
+
+ARLAW answers questions on policing, courts, sentencing, prisons, parole, juvenile and restorative justice, victims’ rights, forensics and criminology, alongside law and economics, for any country.
+
 ## v4.0.8 CI fixes
 
 - Keeps retrieved evidence within the prompt-size budget when system guidance grows.

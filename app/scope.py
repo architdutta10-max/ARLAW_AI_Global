@@ -3,17 +3,17 @@ from __future__ import annotations
 import re
 
 SCOPE_REFUSAL = (
-    "I am ARLAW AI, a legal assistant for questions about law, rights, courts, contracts, "
-    "taxes and related matters in any country. This request appears to be outside that scope. "
+    "I am ARLAW AI, a legal assistant for questions about law, criminal justice, "
+    "economics, governance and related matters in any country. This request appears to be outside that scope. "
     "If it has a legal side, please tell me which law or situation you mean."
 )
 
 _PATTERNS = {
-    "legal_research": r"\b(legal|legislation|statute|labour\s+code|labor\s+code|acts?\s+(?:of\s+)?(?:18|19|20)\d{2}|regulation|constitution|constitutional|"
+    "legal_research": r"\b(legal|legislation|statute|labour\s+code|labor\s+code|acts?\s+(?:of\s+)?(?:18|19|20)\d{2}|(?:18|19|20)\d{2}\s+act\b|regulation|constitution|constitutional|"
                       r"contract|tort|crime|criminal|civil|rights?|liability|amendments?|103(?:rd)?\s+(?:constitutional\s+)?amendment|economically weaker sections|EWS|EWS quota|affirmative action|reservation policy|reservation system|compliance|"
                       r"jurisdiction|court|case law|judg(?:e)?ment|precedent|litigation|article\s+\d+|section\s+\d+|"
                       r"fundamental rights|life and personal liberty|equality before the law|equal protection of the laws|judicial review|"
-                      r"arbitration|legal notice|petition|plaint|bail|evidence|procedure)\b",
+                      r"arbitration|legal notice|petition|plaint|bail|evidence|procedure|treaty|C\.?\s*O\.?\s*272|C\.?\s*O\.?\s*273|Jammu\s+and\s+Kashmir\s+Reorganisation\s+Act|law\s+in\s+force|current\s+law|good\s+law)\b",
     "economics": r"\b(econom(?:y|ic|ics|ist)|microeconomics|macroeconomics|price ceilings?|maximum price|price controls?|price floors?|wage floors?|minimum wage|diminishing marginal utility|marginal utility|additional satisfaction|law of variable proportions|marginal product|total product|consumer surplus|producer surplus|law of demand|law of supply|ceteris paribus|other things remaining equal|other things being equal|all else equal|inflation|gdp|fiscal|monetary|rbi|central bank|"
                  r"public finance|market structure|competition policy|trade policy|"
                  r"employment|labour market|unemployment|poverty|inequality|budget|"
@@ -50,11 +50,11 @@ _PATTERNS = {
                  r"foreign exchange|forex|currency exchange|exchange rate|"
                  r"labour economics|labor economics|industrial relations|"
                  r"collective bargaining|wages?|minimum wage|trade barriers|"
-                 r"free trade|protectionism|globalisation|globalization|law of demand|law of supply|demand|supply|duopoly|monopoly|oligopoly|monopolistic competition|perfect competition|imperfect competition|market equilibrium|market failure|market power|price elasticity|income elasticity|cross elasticity|elasticity|scarcity|opportunity cost|production possibility frontier|production possibility curve|factors of production|consumer behaviour|consumer behavior|producer behaviour|producer behavior|marginal utility|marginal cost|marginal revenue|average cost|fixed cost|variable cost|total cost|total revenue|economies of scale|diseconomies of scale|cost of production|means of production|economic rent|externality|externalities)\b",
+                 r"free trade|protectionism|globalisation|globalization|law of demand|law of supply|demand|supply|duopoly|monopoly|oligopoly|monopolistic competition|perfect competition|imperfect competition|market equilibrium|market failure|market power|price elasticity|income elasticity|cross elasticity|elasticity|scarcity|opportunity cost|production possibility frontier|production possibility curve|factors of production|consumer behaviour|consumer behavior|producer behaviour|producer behavior|marginal utility|marginal cost|marginal revenue|average cost|fixed cost|variable cost|total cost|total revenue|economies of scale|diseconomies of scale|cost of production|means of production|economic rent|externality|externalities|sustainable development|public good|public goods|correlation|causation|causal inference|confidence interval|statistical estimate|statistics)\b",
     "governance": r"\b(governance|public policy|public administration|government|"
                   r"regulator|regulatory|institution|transparency|accountability|"
                   r"public procurement|welfare policy|administrative reform|reservation policy|reservation system|affirmative action|social justice|economically weaker sections|EWS quota)\b",
-    "politics": r"\b(politics|political|politician|politicians|political science|political economy|election|elections|electoral|vote|voting|voter|voters|ballot|political party|political parties|party system|campaign|campaigns|legislature|parliament|parliamentary|president|prime minister|head of state|government formation|coalition government|political ideology|ideologies|liberalism|conservatism|socialism|communism|fascism|libertarianism|nationalism|populism|democracy|authoritarianism|federalism|public opinion|constituency|referendum|political institution|political institutions|foreign policy)\b",
+    "politics": r"\b(politics|political|politician|politicians|political science|political economy|election|elections|electoral|vote|voting|voter|voters|ballot|political party|political parties|party system|campaign|campaigns|legislature|parliament|parliamentary|president|prime minister|head of state|government formation|coalition government|political ideology|ideologies|liberalism|conservatism|socialism|communism|fascism|libertarianism|nationalism|populism|democracy|authoritarianism|federalism|separation of powers|public opinion|constituency|referendum|political institution|political institutions|foreign policy)\b",
     "international_affairs": r"\b(international|international relations|international affairs|geopolitics|foreign policy|foreign affairs|diplomacy|diplomatic|bilateral|multilateral|united nations|security council|nato|european union|asean|g[78]|g20|treaty|armed conflict|civil war|war|ceasefire|peace process|territorial dispute|border dispute|sanctions|global governance|sovereignty|international organization|international organisation|relations between (?:countries|states)|country relations)\b|\b[A-Z][\w.-]*\s*[-–]\s*[A-Z][\w.-]*\s+relations\b",
     "professional": r"\b(accounting|bookkeeping|audit|tax|gst|income tax|tds|"
                     r"financial statement|balance sheet|due diligence|risk assessment|"
@@ -62,6 +62,9 @@ _PATTERNS = {
                     r"compliance workflow|forensic accounting)\b",
     "comparative": r"\b(comparative|cross.border|international law|international trade|"
                    r"treaty|convention|sanctions|foreign jurisdiction)\b",
+    # Evidence, source quality, uncertainty and citation questions are core
+    # research skills for the supported fields, even without a topic label.
+    "research_methods": r"\b(?:primary source|official source|authoritative source|trustworthy sources?|sources? disagree|source discrepancy|citation(?:s| coverage| precision)?|cite|cited|verify (?:a |the )?(?:claim|citation|source|answer)|support (?:a |the )?(?:claim|answer)|verified facts?|analysis|false premise|prediction|forecast|confidence interval|correlation|causation|statistic(?:s|al)?|publication date|relevant date|jurisdiction (?:involved|applies|applied)|country or state involved|law in force|current law|new law|good law|current officeholder)\b",
 }
 _PATTERNS["everyday_law"] = (
     r"\b(landlords?|tenants?|tenancy|evict(?:ed|ion)?|rent agreement|security deposit|"
@@ -80,6 +83,14 @@ _PATTERNS["everyday_law"] = (
     r"traffic (?:fine|challan)|drunk driving|speeding ticket|"
     r"company registration|incorporat(?:e|ion)|shareholders?|partnership deed|llp|startup compliance|"
     r"is it (?:legal|illegal)|is it a crime|can i be (?:sued|arrested|punished)|what are my rights)\b"
+)
+_PATTERNS["criminal_justice"] = (
+    r"\b(criminology|criminologist|victimology|penology|criminal justice|polic(?:e|ing)|prisons?|prisoners?|"
+    r"incarceration|imprisonment|parole|probation|remission|sentenc(?:ing|ed)|(?:theories of )?punishment|death penalty|"
+    r"capital punishment|plea bargain(?:ing)?|acquit(?:tal|ted)|convict(?:ion|ed)|prosecut(?:or|ion|ed)|defendant|"
+    r"accused|offenders?|offences?|offenses?|reoffend\w*|recidivism|juvenile justice|juvenile delinquency|"
+    r"restorative justice|forensics?|chain of custody|cyber ?crime|organi[sz]ed crime|white[- ]collar crime|"
+    r"victims?|hacked|identity theft|(?:hit|beat|beats|beating|attacked) me)\b"
 )
 _COMPILED = {k: re.compile(v, re.I) for k, v in _PATTERNS.items()}
 
@@ -145,6 +156,9 @@ def assess_scope(question: str, messages=None) -> dict:
         if "legal_research" not in matched:
             matched.append("legal_research")
     if is_criminal_law_query(text) and "legal_research" not in matched:
+        matched.append("legal_research")
+    # Criminal-justice topics use the source-grounded legal pipeline.
+    if "criminal_justice" in matched and "legal_research" not in matched:
         matched.append("legal_research")
     if matched:
         return {"in_scope": True, "categories": matched, "inherited": False}
