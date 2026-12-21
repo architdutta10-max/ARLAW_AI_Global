@@ -24,7 +24,7 @@ from .llm import generate, provider_order, classify_task, fit_context
 from .ambiguity import clarification_for, names_specific_authority
 from .legal_governance import init_governance_db, coverage_report, jurisdiction_source_inventory
 from .crisis import is_violence_disclosure, safety_answer
-from .scope import assess_scope, SCOPE_REFUSAL
+from .scope import assess_scope, is_science_query, SCOPE_REFUSAL, SCIENCE_REFUSAL
 from .web_research import search_web, web_research_status
 
 VERSION = "5.5.1"
@@ -33,6 +33,8 @@ VERSION = "5.5.1"
 UNIVERSAL_MODE = os.getenv("ARLAW_UNIVERSAL_MODE", "true").strip().lower() in {"1", "true", "yes", "on"}
 # By default a legal question with no matching indexed source is still answered, as clearly
 # labelled general information. Set ARLAW_LEGAL_ABSTAIN=true to refuse instead.
+# Science questions (physics, chemistry, biology, ...) are declined. Set ARLAW_BLOCK_SCIENCE=false to allow them.
+BLOCK_SCIENCE = os.getenv("ARLAW_BLOCK_SCIENCE", "true").strip().lower() in {"1", "true", "yes", "on"}
 LEGAL_ABSTAIN = os.getenv("ARLAW_LEGAL_ABSTAIN", "false").strip().lower() in {"1", "true", "yes", "on"}
 MAX_UPLOAD_BYTES = int(os.getenv("ARLAW_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
 MAX_PDF_PAGES = int(os.getenv("ARLAW_MAX_PDF_PAGES", "300"))
@@ -786,6 +788,16 @@ def chat(req: ChatRequest, request: Request):
     scope = assess_scope(question, messages)
     if not scope.get('in_scope') and research_question != question:
         scope = assess_scope(research_question, messages)
+    if BLOCK_SCIENCE and is_science_query(question, messages):
+        return {
+            "answer": SCIENCE_REFUSAL, "citations": [], "model_connected": None,
+            "model": {"provider": None, "model": None, "task": "out_of_scope"},
+            "jurisdiction": req.jurisdiction, "task": "out_of_scope",
+            "scope": {"in_scope": False, "categories": ["science"], "inherited": False},
+            "citation_validation": {"status": "not_applicable"},
+            "quality": None, "quality_warning": None, "incomplete": False,
+            "needs_clarification": False, "clarification": None,
+        }
     general_chat = UNIVERSAL_MODE and not scope["in_scope"]
     if not scope["in_scope"] and not UNIVERSAL_MODE:
         return {

@@ -40,6 +40,7 @@ Then open http://127.0.0.1:8000.
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | AI providers |
 | `TAVILY_API_KEY` | Optional live web research |
 | `ARLAW_LEGAL_ABSTAIN` | `true` refuses legal questions that have no indexed source; by default they get a labelled general answer |
+| `ARLAW_BLOCK_SCIENCE` | On by default: physics, chemistry, biology, astronomy and similar science questions are declined. Questions with a law, justice or economics angle ("Is cloning legal?") are still answered. `false` allows science |
 | `ARLAW_UNIVERSAL_MODE` | On by default: questions outside the subjects above are answered too. `false` restores the topic filter |
 
 Never commit API keys.
