@@ -194,3 +194,73 @@ def assess_scope(question: str, messages=None) -> dict:
             if item.get("role") == "user" and _COMPILED["disability_education_rights"].search(str(item.get("content", ""))):
                 return {"in_scope": True, "categories": ["disability_education_rights", "legal_research"], "inherited": True}
     return {"in_scope": False, "categories": [], "inherited": False}
+
+
+# ---------------------------------------------------------------------------
+# Science decline gate.
+# ARLAW is a law, justice, economics and governance assistant. Questions about
+# the natural, physical, life or earth sciences are declined. A question that
+# also carries a law/justice/economics/governance anchor ("Is human cloning
+# legal?", "economics of climate change") is NOT declined: it is a domain
+# question that happens to mention science.
+# ---------------------------------------------------------------------------
+SCIENCE_REFUSAL = (
+    "I am ARLAW AI, an assistant for law, justice, economics, governance and public policy. "
+    "I do not answer science questions (physics, chemistry, biology, astronomy, earth science and similar). "
+    "If your question has a legal, justice or economic side, such as the law on a technology, "
+    "liability for a scientific harm, or the economics of a policy, tell me and I will answer that."
+)
+
+_SCIENCE_RE = re.compile(
+    r"\b(?:physics|physicist|chemistry|chemist|biology|biologist|astronomy|astrophysics|cosmology|geology|"
+    r"zoology|botany|microbiology|biochemistry|neuroscience|genetics?|genome|dna|rna|chromosomes?|"
+    r"quantum|relativity|thermodynamics|electromagnetism|photosynthesis|mitochondria|enzymes?|proteins?|"
+    r"atoms?|atomic|molecules?|molecular|electrons?|protons?|neutrons?|isotopes?|periodic table|"
+    r"chemical (?:reactions?|bonds?|elements?|compounds?|equations?)|acids? and bases|"
+    r"gravity|gravitation(?:al)?|black holes?|big bang|galax(?:y|ies)|solar system|planets?|stars?|"
+    r"newton'?s (?:first|second|third)?\s*laws?|kinetic energy|potential energy|wavelength|photons?|"
+    r"evolution|natural selection|cell division|cell membrane|ecosystems?|food chain|"
+    r"tectonic|volcano(?:es)?|earthquakes?|plate tectonics|"
+    r"scientific method|science experiment|science project|science homework|science)\b",
+    re.I,
+)
+
+# Anchors that make a question a law / justice / economics / governance question.
+_DOMAIN_ANCHOR_RE = re.compile(
+    r"\b(?:law|laws|legal|legally|illegal|lawful|unlawful|legislation|statute|act|regulation|regulated|"
+    r"court|courts|judge|judgment|judgement|tribunal|crime|criminal|offence|offense|justice|rights?|"
+    r"constitution(?:al)?|liability|liable|sue|lawsuit|lawyer|advocate|attorney|patent|copyright|"
+    r"contract|treaty|police|prison|bail|evidence|forensic|forensics|compensation|negligence|"
+    r"econom(?:y|ic|ics|ist)|gdp|inflation|tax|taxes|taxation|gst|fiscal|monetary|market|markets|trade|"
+    r"price|prices|wage|wages|budget|bank|banking|finance|financial|investment|subsidy|subsidies|tariff|"
+    r"policy|policies|govern(?:ment|ance)|public administration|politic(?:s|al)|election|parliament)\b",
+    re.I,
+)
+
+
+_SCIENCE_LAW_RE = re.compile(
+    r"\b(?:newton'?s\s+(?:first\s+|second\s+|third\s+)?laws?(?:\s+of\s+\w+)?|"
+    r"(?:the\s+)?laws?\s+of\s+(?:physics|motion|thermodynamics|gravity|gravitation|nature|conservation|chemistry|biology))\b",
+    re.I,
+)
+
+
+def _has_domain_anchor(value: str) -> bool:
+    # "law of gravity" / "Newton's laws" use the word law in its scientific sense.
+    return bool(_DOMAIN_ANCHOR_RE.search(_SCIENCE_LAW_RE.sub(" ", value)))
+
+
+def is_science_query(text: str, messages=None) -> bool:
+    """True for a natural/physical/life-science question with no law, justice or economics anchor.
+
+    A short follow-up ("explain more") inherits the verdict of the previous user turn.
+    """
+    value = str(text or "")
+    if _SCIENCE_RE.search(value):
+        return not _has_domain_anchor(value)
+    if messages and _FOLLOW_UP.search(value):
+        for item in reversed(list(messages)[:-1]):
+            if item.get("role") == "user":
+                prior = str(item.get("content", ""))
+                return bool(_SCIENCE_RE.search(prior)) and not _has_domain_anchor(prior)
+    return False
