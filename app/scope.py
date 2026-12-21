@@ -14,7 +14,7 @@ _PATTERNS = {
                       r"jurisdiction|court|case law|judg(?:e)?ment|precedent|litigation|article\s+\d+|section\s+\d+|"
                       r"fundamental rights|life and personal liberty|equality before the law|equal protection of the laws|judicial review|"
                       r"arbitration|legal notice|petition|plaint|bail|evidence|procedure|treaty|C\.?\s*O\.?\s*272|C\.?\s*O\.?\s*273|Jammu\s+and\s+Kashmir\s+Reorganisation\s+Act|law\s+in\s+force|current\s+law|good\s+law)\b",
-    "economics": r"\b(econom(?:y|ic|ics|ist)|microeconomics|macroeconomics|price ceilings?|maximum price|price controls?|price floors?|wage floors?|minimum wage|diminishing marginal utility|marginal utility|additional satisfaction|law of variable proportions|marginal product|total product|consumer surplus|producer surplus|law of demand|law of supply|ceteris paribus|other things remaining equal|other things being equal|all else equal|inflation|gdp|fiscal|monetary|rbi|central bank|"
+    "economics": r"\b(buyers?|sellers?|consumers?|producers?|econom(?:y|ic|ics|ist)|microeconomics|macroeconomics|price ceilings?|maximum price|price controls?|price floors?|wage floors?|minimum wage|diminishing marginal utility|marginal utility|additional satisfaction|law of variable proportions|marginal product|total product|consumer surplus|producer surplus|law of demand|law of supply|ceteris paribus|other things remaining equal|other things being equal|all else equal|inflation|gdp|fiscal|monetary|rbi|central bank|"
                  r"public finance|market structure|competition policy|trade policy|"
                  r"employment|labour market|unemployment|poverty|inequality|budget|"
                  r"interest rate|exchange rate|economic policy|trade union|trade unions|"

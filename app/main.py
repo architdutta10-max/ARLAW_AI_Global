@@ -27,10 +27,10 @@ from .crisis import is_violence_disclosure, safety_answer
 from .scope import assess_scope, SCOPE_REFUSAL
 from .web_research import search_web, web_research_status
 
-VERSION = "5.5.0"
+VERSION = "5.5.1"
 # Universal mode: answer any topic. Law/economics questions still use the full
 # source-grounded pipeline. Set ARLAW_UNIVERSAL_MODE=false to restore the old topic gate.
-UNIVERSAL_MODE = os.getenv("ARLAW_UNIVERSAL_MODE", "false").strip().lower() in {"1", "true", "yes", "on"}
+UNIVERSAL_MODE = os.getenv("ARLAW_UNIVERSAL_MODE", "true").strip().lower() in {"1", "true", "yes", "on"}
 # By default a legal question with no matching indexed source is still answered, as clearly
 # labelled general information. Set ARLAW_LEGAL_ABSTAIN=true to refuse instead.
 LEGAL_ABSTAIN = os.getenv("ARLAW_LEGAL_ABSTAIN", "false").strip().lower() in {"1", "true", "yes", "on"}
@@ -758,7 +758,7 @@ def chat(req: ChatRequest, request: Request):
             "incomplete": False, "needs_clarification": False, "clarification": None,
         }
     clarification = clarification_for(question, req.jurisdiction)
-    if clarification and UNIVERSAL_MODE and not assess_scope(question, messages)["in_scope"]:
+    if clarification and clarification["code"] == "ambiguous_legal_provision" and UNIVERSAL_MODE and not assess_scope(question, messages)["in_scope"]:
         clarification = None  # "Section 3 of my essay" is not a legal reference
     if _is_explicit_indian_article_370_question(question):
         clarification = None
