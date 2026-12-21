@@ -98,6 +98,7 @@ _PATTERNS["disability_education_rights"] = (
     r"admissions?|reservation quota|seat quota|scholarships?|fee waiver|jee|josaa|iit)\b"
 )
 _CARE_FOLLOW_UP = re.compile(r"\b(?:he|him|his|she|her|my (?:son|daughter|child))\b", re.I)
+_PATTERNS["rights"] = r"\b(which article|human rights|fundamental (?:rights|dut(?:y|ies)|laws?)|right to \w+|freedom (?:of|to)|type of education|declaration of|convention|covenant)\b"
 _COMPILED = {k: re.compile(v, re.I) for k, v in _PATTERNS.items()}
 
 _ECONOMICS_LAW_RE = re.compile(r"\b(?:law of (?:demand|supply|diminishing marginal utility|variable proportions))\b", re.I)
@@ -167,6 +168,8 @@ def assess_scope(question: str, messages=None) -> dict:
     if "criminal_justice" in matched and "legal_research" not in matched:
         matched.append("legal_research")
     if "disability_education_rights" in matched and "legal_research" not in matched:
+        matched.append("legal_research")
+    if "rights" in matched and "legal_research" not in matched:
         matched.append("legal_research")
     if matched:
         return {"in_scope": True, "categories": matched, "inherited": False}
