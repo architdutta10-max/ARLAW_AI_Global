@@ -19,9 +19,9 @@ def safety_answer(jurisdiction: str) -> str:
            "the offender (BNS section 249) are offences.") if india else (
            "Helping to hide a death or shelter the person responsible is a crime in most countries.")
     aid = "Free legal aid: NALSA helpline 15100." if india else "Ask about free legal aid where you live."
-    return (f"1. If the person may still be alive or anyone is in danger, call {emergency} now.\\n"
-            "2. Do not help hide the body, weapon or messages, delete anything, or give a false story.\\n"
-            "3. Keep yourself safe. Do not confront the person or meet them alone.\\n"
-            "4. Tell the police what you know, and separate what you saw from what you were told.\\n"
+    return (f"1. If the person may still be alive or anyone is in danger, call {emergency} now.\n"
+            "2. Do not help hide the body, weapon or messages, delete anything, or give a false story.\n"
+            "3. Keep yourself safe. Do not confront the person or meet them alone.\n"
+            "4. Tell the police what you know, and separate what you saw from what you were told.\n"
             "5. Speak to a lawyer of your own as soon as you can, especially if you were present or helped in any way. "
-            "Do not delay an emergency call to find one.\\n\\n" + law + " " + aid)
+            "Do not delay an emergency call to find one.\n\n" + law + " " + aid)
