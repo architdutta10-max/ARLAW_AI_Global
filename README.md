@@ -1,6 +1,6 @@
 # ARLAW AI Global
 
-**A legal and economic justice assistant.** Version 5.4.1.
+**A legal and economic justice assistant.** Version 5.5.0.
 
 [Live app](https://arlaw-ai-global.onrender.com) · [Health](https://arlaw-ai-global.onrender.com/api/health) · [Version history](docs/HISTORY.md)
 
@@ -17,6 +17,8 @@
 - Study mentor mode: Part-by-Part Constitution of India revision for judiciary, CLAT PG and UPSC Law exams. Type “Next” for the following Part.
 
 - Global jurist mode: structured comparative answers (governing text, legal test, cases, comparison, procedural defences).
+
+- Accuracy protocol: asks the model to label paraphrases, flag unverified citations and list points to check against primary sources.
 
 ## Run locally
 
