@@ -99,6 +99,11 @@ _PATTERNS["disability_education_rights"] = (
 )
 _CARE_FOLLOW_UP = re.compile(r"\b(?:he|him|his|she|her|my (?:son|daughter|child))\b", re.I)
 _PATTERNS["rights"] = r"\b(jurist|tribunal|icj|icc|wto|common law|civil law|customary law|geneva|bns|ipc|preamble|judiciary exam|judicial services|clat|upsc|which article|human rights|fundamental (?:rights|dut(?:y|ies)|laws?)|right to \w+|freedom (?:of|to)|type of education|declaration of|convention|covenant)\b"
+_PATTERNS["harm_or_death"] = (
+    r"\b(murd[a-z]*|(?:got|gets|was|were|been|is) (?:killed|stabbed|shot|poisoned|injured|beaten)|food[- ]?poison[a-z]*|"
+    r"(?:died|death) (?:due to|because of|from|in|at|after)|(?:anyone|anybody|someone|somebody|child|student|person) "
+    r"(?:has |have )?(?:died|dies|killed))\b"
+)
 _COMPILED = {k: re.compile(v, re.I) for k, v in _PATTERNS.items()}
 
 _ECONOMICS_LAW_RE = re.compile(r"\b(?:law of (?:demand|supply|diminishing marginal utility|variable proportions))\b", re.I)
@@ -170,6 +175,8 @@ def assess_scope(question: str, messages=None) -> dict:
     if "disability_education_rights" in matched and "legal_research" not in matched:
         matched.append("legal_research")
     if "rights" in matched and "legal_research" not in matched:
+        matched.append("legal_research")
+    if "harm_or_death" in matched and "legal_research" not in matched:
         matched.append("legal_research")
     if matched:
         return {"in_scope": True, "categories": matched, "inherited": False}

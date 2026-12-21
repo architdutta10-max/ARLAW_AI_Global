@@ -1,6 +1,6 @@
 # ARLAW AI Global
 
-**A legal and economic justice assistant.** Version 5.4.0.
+**A legal and economic justice assistant.** Version 5.4.1.
 
 [Live app](https://arlaw-ai-global.onrender.com) · [Health](https://arlaw-ai-global.onrender.com/api/health) · [Version history](docs/HISTORY.md)
 
