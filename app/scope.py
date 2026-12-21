@@ -221,13 +221,17 @@ _SCIENCE_RE = re.compile(
     r"newton'?s (?:first|second|third)?\s*laws?|kinetic energy|potential energy|wavelength|photons?|"
     r"evolution|natural selection|cell division|cell membrane|ecosystems?|food chain|"
     r"tectonic|volcano(?:es)?|earthquakes?|plate tectonics|"
+    r"chemical formulas?|molecular formulas?|formulas? (?:of|for) (?:water|salt|sugar|glucose|methane|ammonia)|water formula|"
+    r"h2o|h\u2082o|co2|co\u2082|nacl|oxygen|hydrogen|nitrogen|carbon dioxide|sodium chloride|"
+    r"boiling point|melting point|freezing point|speed of light|water cycle|sound waves?|"
+    r"bacteria|viruses|organisms?|vitamins?|hormones?|"
     r"scientific method|science experiment|science project|science homework|science)\b",
     re.I,
 )
 
 # Anchors that make a question a law / justice / economics / governance question.
 _DOMAIN_ANCHOR_RE = re.compile(
-    r"\b(?:law|laws|legal|legally|illegal|lawful|unlawful|legislation|statute|act|regulation|regulated|"
+    r"\b(?:law|laws|legal|legally|illegal|lawful|unlawful|legislation|statute|regulation|regulated|"
     r"court|courts|judge|judgment|judgement|tribunal|crime|criminal|offence|offense|justice|rights?|"
     r"constitution(?:al)?|liability|liable|sue|lawsuit|lawyer|advocate|attorney|patent|copyright|"
     r"contract|treaty|police|prison|bail|evidence|forensic|forensics|compensation|negligence|"
