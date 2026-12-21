@@ -98,7 +98,7 @@ _PATTERNS["disability_education_rights"] = (
     r"admissions?|reservation quota|seat quota|scholarships?|fee waiver|jee|josaa|iit)\b"
 )
 _CARE_FOLLOW_UP = re.compile(r"\b(?:he|him|his|she|her|my (?:son|daughter|child))\b", re.I)
-_PATTERNS["rights"] = r"\b(jurist|tribunal|icj|icc|wto|common law|civil law|customary law|geneva|bns|ipc|preamble|judiciary exam|judicial services|clat|upsc|which article|human rights|fundamental (?:rights|dut(?:y|ies)|laws?)|right to \w+|freedom (?:of|to)|type of education|declaration of|convention|covenant)\b"
+_PATTERNS["rights"] = r"\b(legal research|research engine|jurist|tribunal|icj|icc|wto|common law|civil law|customary law|geneva|bns|ipc|preamble|judiciary exam|judicial services|clat|upsc|which article|human rights|fundamental (?:rights|dut(?:y|ies)|laws?)|right to \w+|freedom (?:of|to)|type of education|declaration of|convention|covenant)\b"
 _PATTERNS["harm_or_death"] = (
     r"\b(murd[a-z]*|(?:got|gets|was|were|been|is) (?:killed|stabbed|shot|poisoned|injured|beaten)|food[- ]?poison[a-z]*|"
     r"(?:died|death) (?:due to|because of|from|in|at|after)|(?:anyone|anybody|someone|somebody|child|student|person) "
