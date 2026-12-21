@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b827d">
-  <meta name="description" content="ARLAW AI — jurisdiction-aware legal, economic and justice research assistant">
-  <title>ARLAW AI — Global Research Workspace</title>
+  <meta name="description" content="ARLAW AI — Legal AI: your rights and the law in any country, in plain language">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <title>ARLAW AI — Legal AI</title>
   <link rel="stylesheet" href="/static/style.css?v=3.2.0">
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand"><b class="logo">A</b><div><b>ARLAW AI</b><small>LEGAL RESEARCH</small></div></div>
+    <div class="brand"><b class="logo">A</b><div><b>ARLAW AI</b><small>LEGAL AI</small></div></div>
     <button id="newChat" class="new"><span>＋</span> New chat</button>
     <p class="label" id="workspaceLabel">YOUR WORKSPACE</p>
     <div class="history-tools"><label><input id="historySelectAll" type="checkbox"> Select all</label><button id="historyDeleteSelected" type="button">Delete selected</button><button id="historyClearAll" type="button">Clear all</button></div>
@@ -22,26 +25,17 @@
     <div class="foot">Clear legal research.<br>Grounded in sources. Built for clarity.<br><br>Created by <b>Archit Dutta</b>.</div>
   </aside>
   <main>
-    <header><div class="mobile-brand">ARLAW <span>AI</span></div><div class="top-title" id="topTitle">Legal research assistant</div><div class="top-right"><span id="connection" class="status">Checking model…</span><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button><button id="settingsOpen" class="settings-open" type="button" aria-haspopup="dialog" aria-controls="settingsDialog" title="User settings">⚙ <span>Settings</span></button><label>Jurisdiction <select id="jurisdiction" aria-label="Jurisdiction"><option value="IN" selected>India</option></select></label></div></header>
+    <header><button id="menuBtn" class="menu-btn" type="button" aria-label="Open menu">☰</button><div class="mobile-brand">ARLAW <span>AI</span></div><div class="top-title" id="topTitle">Legal AI</div><div class="top-right"><span id="connection" class="status">Checking model…</span><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button><button id="settingsOpen" class="settings-open" type="button" aria-haspopup="dialog" aria-controls="settingsDialog" title="User settings">⚙ <span>Settings</span></button><label>Jurisdiction <select id="jurisdiction" aria-label="Jurisdiction"><option value="IN" selected>India</option></select></label></div></header>
     <section id="chatView" class="chat">
       <div id="messages" class="messages">
         <div class="welcome">
-          <div class="welcome-mark">A</div><div class="eyebrow">ARLAW AI · LEGAL INTELLIGENCE</div>
-          <h1 id="welcomeTitle">What would you like to understand?</h1>
-          <p id="welcomeText">Ask clear questions about law, civil disputes, justice, economics, taxation and financial matters.</p>
-          <div class="suggest">
-            <button data-prompt="Explain the steps in a civil case in India, from filing to judgment. Use clear headings and identify the relevant laws."><b>⚖ Civil law</b><small>Understand a civil case step by step</small></button>
-            <button data-prompt="Explain how to verify whether an Indian legal rule is current and binding. Distinguish statutes, judgments and commentary."><b>⌕ Verify legal authority</b><small>Check laws, judgments and sources</small></button>
-            <button data-prompt="Create a practical legal and financial due-diligence checklist for an Indian business."><b>▤ Business & finance</b><small>Review legal and financial risks</small></button>
-            <button data-prompt="Explain the difference between binding precedent and persuasive authority in India, with a simple example."><b>⇄ Legal concepts</b><small>Understand complex ideas simply</small></button>
-            <button data-prompt="Act as an accounting support assistant. Explain how to prepare a trial balance from supplied ledger entries, show each step, and list checks before a qualified accountant reviews it."><b>▦ Accounting support</b><small>Ledgers, reconciliations and statements</small></button>
-            <button data-prompt="Act as a CA and tax research assistant. Identify the jurisdiction and tax year first, explain which official tax sources must be checked, and show any calculations with assumptions."><b>₹ CA & tax research</b><small>Tax calculations and compliance preparation</small></button>
-            <button data-prompt="Prepare a neutral judicial research matrix from the facts I provide. Separate allegations, admitted facts, evidence, party arguments, legal issues and potentially relevant precedents. Do not decide the case."><b>⚖ Judicial research</b><small>Organise evidence and precedents neutrally</small></button>
-            <button data-prompt="Help me prepare a lawyer's research memo. Identify missing facts, jurisdiction, legal issues, primary sources to verify, arguments on both sides and questions for qualified counsel."><b>▤ Lawyer workflow</b><small>Research plans and drafting assistance</small></button>
-          </div>
+          <div class="welcome-mark">A</div><div class="eyebrow">ARLAW AI · LEGAL AI</div>
+          <h1 id="welcomeTitle">Ask any legal question</h1>
+          <p id="welcomeText">Law and your rights in any country, explained in plain language: property, work, family, crime, business, tax and more.</p>
+          <div class="suggest"><button data-prompt="My landlord is not returning my security deposit. What are my rights and what steps can I take?"><b>⚖ Rent & property</b><small>Tenants, landlords, land</small></button><button data-prompt="Can my employer terminate me without notice? Explain my rights and what I should do."><b>☰ Job & workplace</b><small>Termination, salary, harassment</small></button><button data-prompt="What should I do if someone files a false FIR against me? Explain bail and my rights step by step."><b>⚠ Police & criminal</b><small>FIR, arrest, bail</small></button><button data-prompt="Explain the key clauses I should check before signing a business contract, and the risks of each."><b>▤ Business & contracts</b><small>Contracts, company, tax</small></button><button data-prompt="Explain how property is divided among children when a parent dies without a will."><b>♡ Family & inheritance</b><small>Marriage, divorce, succession</small></button><button data-prompt="Compare how a tenant can be evicted in India, the UK and the US."><b>⌕ Any country</b><small>Law in any jurisdiction</small></button></div>
         </div>
       </div>
-      <div class="composer-wrap"><div id="requestStatus" class="request-status" role="status" aria-live="polite"></div><form id="chatForm"><textarea id="prompt" maxlength="14000" rows="1" placeholder="Message ARLAW AI… Include the country, state or court when relevant." required></textarea><button aria-label="Send message" title="Send message">↑</button></form><small>AI-generated research can be wrong or incomplete. Check primary sources and consult a qualified professional before relying on legal or financial information.</small></div>
+      <div class="composer-wrap"><div id="requestStatus" class="request-status" role="status" aria-live="polite"></div><form id="chatForm"><textarea id="prompt" maxlength="14000" rows="1" placeholder="Describe your legal question or situation…" required></textarea><button aria-label="Send message" title="Send message">↑</button></form><small>General legal information, not legal advice. AI can make mistakes: verify important points and consult a qualified lawyer before acting.</small></div>
     </section>
     <section id="sourcesView" class="sources hidden"><div class="section-kicker">RESEARCH WORKSPACE</div><h1>Knowledge library</h1><p>Index lawful, public, licensed and non-confidential materials. Record jurisdiction, authority and effective date so answers can be checked against their sources.</p>
       <form id="uploadForm"><label>Document title<input name="title" placeholder="Act, judgment, regulation or report"></label>
@@ -80,4 +74,12 @@
   </section>
 </div>
 <script src="/static/app.js?v=3.2.0"></script>
+<div id="scrim" class="scrim"></div>
+<script>
+(()=>{const b=document.body,close=()=>b.classList.remove('menu-open');
+document.getElementById('menuBtn').addEventListener('click',()=>b.classList.add('menu-open'));
+document.getElementById('scrim').addEventListener('click',close);
+document.querySelector('.sidebar').addEventListener('click',e=>{if(e.target.closest('.new,.nav,.history-item'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});})();
+</script>
 </body></html>

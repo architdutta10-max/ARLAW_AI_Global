@@ -26,7 +26,13 @@ from .legal_governance import init_governance_db, coverage_report, jurisdiction_
 from .scope import assess_scope, SCOPE_REFUSAL
 from .web_research import search_web, web_research_status
 
-VERSION = "4.0.8"
+VERSION = "4.0.6"
+# Universal mode: answer any topic. Law/economics questions still use the full
+# source-grounded pipeline. Set ARLAW_UNIVERSAL_MODE=false to restore the old topic gate.
+UNIVERSAL_MODE = os.getenv("ARLAW_UNIVERSAL_MODE", "false").strip().lower() in {"1", "true", "yes", "on"}
+# By default a legal question with no matching indexed source is still answered, as clearly
+# labelled general information. Set ARLAW_LEGAL_ABSTAIN=true to refuse instead.
+LEGAL_ABSTAIN = os.getenv("ARLAW_LEGAL_ABSTAIN", "false").strip().lower() in {"1", "true", "yes", "on"}
 MAX_UPLOAD_BYTES = int(os.getenv("ARLAW_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
 MAX_PDF_PAGES = int(os.getenv("ARLAW_MAX_PDF_PAGES", "300"))
 CHAT_RATE_LIMIT = int(os.getenv("ARLAW_CHAT_RATE_LIMIT", "20"))
@@ -743,6 +749,8 @@ def chat(req: ChatRequest, request: Request):
         raise HTTPException(400, "A user message is required.")
     question = last["content"]
     clarification = clarification_for(question, req.jurisdiction)
+    if clarification and UNIVERSAL_MODE and not assess_scope(question, messages)["in_scope"]:
+        clarification = None  # "Section 3 of my essay" is not a legal reference
     if _is_explicit_indian_article_370_question(question):
         clarification = None
 
@@ -769,7 +777,8 @@ def chat(req: ChatRequest, request: Request):
     scope = assess_scope(question, messages)
     if not scope.get('in_scope') and research_question != question:
         scope = assess_scope(research_question, messages)
-    if not scope["in_scope"]:
+    general_chat = UNIVERSAL_MODE and not scope["in_scope"]
+    if not scope["in_scope"] and not UNIVERSAL_MODE:
         return {
             "answer": SCOPE_REFUSAL, "citations": [], "model_connected": None,
             "model": {"provider": None, "model": None, "task": "out_of_scope"},
@@ -778,7 +787,9 @@ def chat(req: ChatRequest, request: Request):
             "quality": None, "quality_warning": None, "incomplete": False,
             "needs_clarification": False, "clarification": None,
         }
-    if req.use_knowledge:
+    if general_chat:
+        hits, retrieval_coverage, task = [], [], "universal"
+    elif req.use_knowledge:
         hits, retrieval_coverage, task = _retrieve_request(research_question, req.jurisdiction, TOP_K)
     else:
         hits, retrieval_coverage, task = [], [], classify_task(research_question)
@@ -791,10 +802,11 @@ def chat(req: ChatRequest, request: Request):
     except Exception as exc:
         # Never turn a failed search into invented evidence. Preserve the failure status.
         web_error = type(exc).__name__
-    no_legal_source = _must_abstain_without_legal_sources(
+    no_sources = _must_abstain_without_legal_sources(
         task, req.use_knowledge, hits, external_results=web_results,
         question=research_question,
     )
+    no_legal_source = no_sources and LEGAL_ABSTAIN
     # Legal answers are fail-closed: broad conceptual questions also abstain when
     # no jurisdiction-matched evidence is available. A fluent model-memory answer
     # is not an acceptable substitute for a verified legal source.
@@ -946,7 +958,7 @@ def chat(req: ChatRequest, request: Request):
         else:
             answer = "ARLAW could not connect to any configured AI provider.\n\n" + error
     quality_warning = model_info.get("quality_warning")
-    if no_legal_source and not error:
+    if no_sources and not error:
         quality_warning = ("No jurisdiction-matched source was retrieved; this is general, unverified information. "
                            + (quality_warning or "")).strip()
     return {
