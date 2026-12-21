@@ -98,7 +98,7 @@ _PATTERNS["disability_education_rights"] = (
     r"admissions?|reservation quota|seat quota|scholarships?|fee waiver|jee|josaa|iit)\b"
 )
 _CARE_FOLLOW_UP = re.compile(r"\b(?:he|him|his|she|her|my (?:son|daughter|child))\b", re.I)
-_PATTERNS["rights"] = r"\b(which article|human rights|fundamental (?:rights|dut(?:y|ies)|laws?)|right to \w+|freedom (?:of|to)|type of education|declaration of|convention|covenant)\b"
+_PATTERNS["rights"] = r"\b(preamble|judiciary exam|judicial services|clat|upsc|which article|human rights|fundamental (?:rights|dut(?:y|ies)|laws?)|right to \w+|freedom (?:of|to)|type of education|declaration of|convention|covenant)\b"
 _COMPILED = {k: re.compile(v, re.I) for k, v in _PATTERNS.items()}
 
 _ECONOMICS_LAW_RE = re.compile(r"\b(?:law of (?:demand|supply|diminishing marginal utility|variable proportions))\b", re.I)
@@ -142,7 +142,7 @@ def is_criminal_law_query(text: str) -> bool:
     return bool(taking and _PROPERTY_RE.search(value))
 
 _FOLLOW_UP = re.compile(
-    r"^\s*(?:and|also|why|how|what about|explain|elaborate|continue|"
+    r"^\s*(?:and|also|why|how|what about|explain|elaborate|continue|next|"
     r"give examples|more details|summarize|summarise|in simple words|"
     r"what does that mean|please explain)\b", re.I
 )

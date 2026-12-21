@@ -1,6 +1,6 @@
 # ARLAW AI Global
 
-**A legal and economic justice assistant.** Version 5.2.0.
+**A legal and economic justice assistant.** Version 5.3.0.
 
 [Live app](https://arlaw-ai-global.onrender.com) · [Health](https://arlaw-ai-global.onrender.com/api/health) · [Version history](docs/HISTORY.md)
 
@@ -13,6 +13,8 @@
 - Messages disclosing a killing get a fixed safety answer (emergency number, do not conceal, get a lawyer), even if no AI provider is available. It matches common phrasings only.
 
 - A starter library of curated summaries: Indian fundamental rights and duties, core Indian laws, and major international human rights, humanitarian and refugee instruments. It is not every law.
+
+- Study mentor mode: Part-by-Part Constitution of India revision for judiciary, CLAT PG and UPSC Law exams. Type “Next” for the following Part.
 
 ## Run locally
 
