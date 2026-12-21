@@ -26,7 +26,7 @@ from .legal_governance import init_governance_db, coverage_report, jurisdiction_
 from .scope import assess_scope, SCOPE_REFUSAL
 from .web_research import search_web, web_research_status
 
-VERSION = "4.1.0"
+VERSION = "5.0.0"
 # Universal mode: answer any topic. Law/economics questions still use the full
 # source-grounded pipeline. Set ARLAW_UNIVERSAL_MODE=false to restore the old topic gate.
 UNIVERSAL_MODE = os.getenv("ARLAW_UNIVERSAL_MODE", "false").strip().lower() in {"1", "true", "yes", "on"}

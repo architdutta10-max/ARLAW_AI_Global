@@ -92,6 +92,12 @@ _PATTERNS["criminal_justice"] = (
     r"restorative justice|forensics?|chain of custody|cyber ?crime|organi[sz]ed crime|white[- ]collar crime|"
     r"victims?|hacked|identity theft|(?:hit|beat|beats|beating|attacked) me)\b"
 )
+_PATTERNS["disability_education_rights"] = (
+    r"\b(autis(?:m|tic)|disabilit(?:y|ies)|disabled|divyang(?:jan)?|pwd|pwbd|udid|rpwd|dyslexi[ac]|"
+    r"special needs|neurodivergen(?:t|ce)|reasonable accommodation|compensatory time|extra time in (?:the )?exam|"
+    r"admissions?|reservation quota|seat quota|scholarships?|fee waiver|jee|josaa|iit)\b"
+)
+_CARE_FOLLOW_UP = re.compile(r"\b(?:he|him|his|she|her|my (?:son|daughter|child))\b", re.I)
 _COMPILED = {k: re.compile(v, re.I) for k, v in _PATTERNS.items()}
 
 _ECONOMICS_LAW_RE = re.compile(r"\b(?:law of (?:demand|supply|diminishing marginal utility|variable proportions))\b", re.I)
@@ -160,6 +166,8 @@ def assess_scope(question: str, messages=None) -> dict:
     # Criminal-justice topics use the source-grounded legal pipeline.
     if "criminal_justice" in matched and "legal_research" not in matched:
         matched.append("legal_research")
+    if "disability_education_rights" in matched and "legal_research" not in matched:
+        matched.append("legal_research")
     if matched:
         return {"in_scope": True, "categories": matched, "inherited": False}
     if messages and _FOLLOW_UP.search(text):
@@ -170,4 +178,9 @@ def assess_scope(question: str, messages=None) -> dict:
                 if prior_matches:
                     return {"in_scope": True, "categories": prior_matches, "inherited": True}
                 break
+    # A follow-up about the same child stays in the disability-rights conversation.
+    if messages and _CARE_FOLLOW_UP.search(text):
+        for item in list(messages)[:-1]:
+            if item.get("role") == "user" and _COMPILED["disability_education_rights"].search(str(item.get("content", ""))):
+                return {"in_scope": True, "categories": ["disability_education_rights", "legal_research"], "inherited": True}
     return {"in_scope": False, "categories": [], "inherited": False}

@@ -1,5 +1,9 @@
 # ARLAW AI Global — Global Research and Answer Completeness Update
 
+## Version 5.0: legal and economic justice assistant
+
+Answers real-life problems such as disability rights in admissions, with steps, authorities, financial help and free legal aid. Created by Archit Dutta: [GitHub](https://github.com/architdutta10-max).
+
 ## Criminal justice coverage
 
 ARLAW answers questions on policing, courts, sentencing, prisons, parole, juvenile and restorative justice, victims’ rights, forensics and criminology, alongside law and economics, for any country.
