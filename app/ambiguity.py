@@ -21,6 +21,10 @@ _INDIAN_CONSTITUTION_ARTICLES = {
 }
 
 
+# Parts I to III and IV (Articles 1 to 51A) are all treated as high-confidence.
+_INDIAN_CONSTITUTION_ARTICLES |= {str(n) for n in range(1, 52)} | {"2A", "21A", "31A", "31B", "31C"}
+
+
 _INDIA_RE = re.compile(
     r"\b(?:india|indian|jammu\s+and\s+kashmir|j\s*&\s*k)\b",
     re.I,
