@@ -1,6 +1,6 @@
 {
   "name": "ARLAW AI Global",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "release": "Pass CI with bounded prompt growth and HTTP-status Gemini handling",
   "release_scope": "Fixes the full-suite CI failures by keeping retrieved context within the prompt budget as system guidance grows and using HTTP status codes for Gemini success checks. Includes all v4.0.7 PDF-topic scope, source, retrieval, and Article 370 corrections. Not legal accuracy certified or production certified.",
   "requires_maintenance": true,
