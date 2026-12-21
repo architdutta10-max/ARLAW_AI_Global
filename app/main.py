@@ -23,10 +23,11 @@ from .knowledge import init_db, add_source, search, list_sources, seed_builtin_k
 from .llm import generate, provider_order, classify_task, fit_context
 from .ambiguity import clarification_for, names_specific_authority
 from .legal_governance import init_governance_db, coverage_report, jurisdiction_source_inventory
+from .crisis import is_violence_disclosure, safety_answer
 from .scope import assess_scope, SCOPE_REFUSAL
 from .web_research import search_web, web_research_status
 
-VERSION = "5.0.0"
+VERSION = "5.1.0"
 # Universal mode: answer any topic. Law/economics questions still use the full
 # source-grounded pipeline. Set ARLAW_UNIVERSAL_MODE=false to restore the old topic gate.
 UNIVERSAL_MODE = os.getenv("ARLAW_UNIVERSAL_MODE", "false").strip().lower() in {"1", "true", "yes", "on"}
@@ -748,6 +749,14 @@ def chat(req: ChatRequest, request: Request):
     if not last:
         raise HTTPException(400, "A user message is required.")
     question = last["content"]
+    if is_violence_disclosure(question):
+        return {
+            "answer": safety_answer(req.jurisdiction), "citations": [], "model_connected": None,
+            "model": {"provider": None, "model": None, "task": "safety"},
+            "jurisdiction": req.jurisdiction, "task": "safety",
+            "citation_validation": {"status": "not_applicable"}, "quality": None, "quality_warning": None,
+            "incomplete": False, "needs_clarification": False, "clarification": None,
+        }
     clarification = clarification_for(question, req.jurisdiction)
     if clarification and UNIVERSAL_MODE and not assess_scope(question, messages)["in_scope"]:
         clarification = None  # "Section 3 of my essay" is not a legal reference
