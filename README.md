@@ -1,6 +1,6 @@
 # ARLAW AI Global
 
-**A legal and economic justice assistant.** Version 5.5.0.
+**A legal and economic justice assistant.** Version 5.5.1.
 
 [Live app](https://arlaw-ai-global.onrender.com) · [Health](https://arlaw-ai-global.onrender.com/api/health) · [Version history](docs/HISTORY.md)
 
@@ -40,7 +40,7 @@ Then open http://127.0.0.1:8000.
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | AI providers |
 | `TAVILY_API_KEY` | Optional live web research |
 | `ARLAW_LEGAL_ABSTAIN` | `true` refuses legal questions that have no indexed source; by default they get a labelled general answer |
-| `ARLAW_UNIVERSAL_MODE` | `true` also answers questions outside the subjects above |
+| `ARLAW_UNIVERSAL_MODE` | On by default: questions outside the subjects above are answered too. `false` restores the topic filter |
 
 Never commit API keys.
 
